@@ -57,13 +57,6 @@
       "desc_zh": "sm_70 快速去量化（iq3_s / iq3_xxs / iq4_xs），与 stock 去量化逐位一致（有 parity gate）。"
     },
     {
-      "name": "LLAMA_SM70_GDN_CHUNK", "default": "1", "kind": "bool",
-      "group": "kernel", "tier": "common", "risk": "careful",
-      "desc": "Chunked GDN prefill path (gated_delta_net.cu). 0 disables it.",
-      "desc_zh": "GDN 分块预填充路径（gated_delta_net.cu）。0 = 关闭。"
-    },
-
-    {
       "name": "LLAMA_SM70_SPLITKV3_MIN_KV", "default": "2048", "kind": "int",
       "group": "d256", "tier": "advanced", "risk": "careful",
       "desc": "SplitKV3 kicks in once kv_len reaches this value; 0 disables it. Below 2048 there is nothing to split.",
@@ -74,12 +67,6 @@
       "group": "d256", "tier": "advanced", "risk": "careful",
       "desc": "Cap on decode KV splits. 0 = automatic (kv_len/920, up to 48); maximum 256.",
       "desc_zh": "解码 KV 切分上限覆盖。0 = 自动（kv_len/920，上限 48）；最大 256。"
-    },
-    {
-      "name": "LLAMA_SM70_GDN_PROLOGUE", "default": "0", "kind": "bool",
-      "group": "kernel", "tier": "advanced", "risk": "careful",
-      "desc": "GDN l2norm prologue fusion (bit-exact). Off by default: the A/B quoted in the source is slower with it on.",
-      "desc_zh": "GDN l2norm prologue 融合（逐位精确）。默认关：源码注释里的 A/B 是 ON 更慢。"
     },
     {
       "name": "CUDA_VISIBLE_DEVICES", "default": "", "kind": "text", "derived": true,
