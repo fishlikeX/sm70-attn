@@ -1,21 +1,26 @@
 <script lang="ts">
 	import ModelLoadHighlight from '../ModelLoadHighlight.svelte';
+<<<<<<< HEAD
 	import ModelsSelectorReasoning from './ModelsSelectorReasoning.svelte';
+=======
+>>>>>>> upstream/master
 	import ModelsSelectorReasoningBadge from './ModelsSelectorReasoningBadge.svelte';
 	import * as Tooltip from '@ggml-org/llama-ui/ui/tooltip';
 	import { ChevronDown, Loader2 } from '@lucide/svelte';
 	import {
 		ChatFormActionReasoning,
 		ModelId,
-		ModelsSelectorDrawer,
 		ModelsSelectorDropdown,
-		ModelsSelectorList,
-		ModelsSelectorOption,
+		ModelsSelectorSheet,
 		ModelsSelectorTriggerIcon
 	} from '#lib/components/app/index.ts';
 	import {
 		DROPDOWN_MENU_CONTENT_SEARCH_SELECTOR,
 		MODEL_ICON,
+<<<<<<< HEAD
+=======
+		MODELS_SHEET_QUICK_COUNT,
+>>>>>>> upstream/master
 		SETTINGS_KEYS
 	} from '#lib/constants/index.ts';
 	import { KeyboardKey, ServerModelStatus } from '#lib/enums/index.ts';
@@ -26,9 +31,16 @@
 		modelsStore,
 		serverStore,
 		settingsStore,
+<<<<<<< HEAD
 		uiStore
 	} from '#lib/stores/index.ts';
 	import { type ModelItem, modelLoadFraction } from '#lib/utils/index.ts';
+=======
+		uiStore,
+		voiceStore
+	} from '#lib/stores/index.ts';
+	import { modelLoadFraction, pickQuickModels } from '#lib/utils/index.ts';
+>>>>>>> upstream/master
 	import { untrack } from 'svelte';
 
 	interface Props {
@@ -94,6 +106,20 @@
 	});
 
 	const selectedOption = $derived(ms.getDisplayOption());
+
+	// the models in reach on a phone: the chat's, the dictation's, the loaded ones, favorites,
+	// then the recently picked
+	let quickItems = $derived(
+		pickQuickModels({
+			activeId: ms.activeId,
+			dictationModel: voiceStore.dictationModel,
+			favoriteIds: modelsStore.favoriteModelIds,
+			limit: MODELS_SHEET_QUICK_COUNT,
+			loadedIds: new Set(ms.loadedItems.map((item) => item.option.id)),
+			options: ms.options.filter((option) => !modelsStore.isHidden(option.id)),
+			recentIds: modelsStore.recentModelIds
+		})
+	);
 	const triggerModel = $derived(selectedOption?.model ?? null);
 
 	let triggerStatus = $derived(
@@ -256,6 +282,7 @@
 	{/if}
 {/snippet}
 
+<<<<<<< HEAD
 {#snippet modelOption(item: ModelItem, hideOrgName: boolean)}
 	{@const { option } = item}
 	{@const isSelected = ms.activeId === option.id}
@@ -324,6 +351,8 @@
 	</div>
 {/snippet}
 
+=======
+>>>>>>> upstream/master
 {#if ms.loading && ms.options.length === 0 && ms.isMultiModel}
 	<div class="flex items-center gap-2 text-caption text-muted-foreground">
 		<Loader2 class="size-icon-sm animate-spin" />
@@ -353,18 +382,29 @@
 			{@render selectorTriggerInner()}
 		</button>
 
-		<ModelsSelectorDrawer
+		<ModelsSelectorSheet
 			bind:open={isOpen}
+			activeId={ms.activeId}
 			emptyMessage={ms.emptyMessage}
+<<<<<<< HEAD
 			footer={showReasoning ? reasoningFooter : undefined}
+=======
+			favoriteItems={ms.favoriteItems}
+			groups={ms.groupedFilteredOptions}
+			hideOrgName={!showOrgName}
+			{highlightedId}
+>>>>>>> upstream/master
 			isEmpty={ms.isEmpty && ms.isCurrentModelInCache}
+			loadedItems={ms.loadedItems}
 			onOpenChange={ms.handleOpenChange}
 			onSearchChange={(v) => ms.setSearchTerm(v)}
 			onSearchKeyDown={handleSearchKeyDown}
+			onSelect={ms.handleSelect}
+			{quickItems}
 			searchTerm={ms.searchTerm}
-		>
-			{@render pickerList('px-2.5')}
-		</ModelsSelectorDrawer>
+			{showReasoning}
+			unavailableModel={ms.isCurrentModelInCache ? null : displayModel}
+		/>
 	{:else}
 		<ModelsSelectorDropdown
 			bind:open={isOpen}
@@ -392,18 +432,29 @@
 		{@render selectorTriggerInner()}
 	</button>
 
-	<ModelsSelectorDrawer
+	<ModelsSelectorSheet
 		bind:open={isOpen}
+		activeId={ms.activeId}
 		emptyMessage={ms.emptyMessage}
+<<<<<<< HEAD
 		footer={showReasoning ? reasoningFooter : undefined}
+=======
+		favoriteItems={ms.favoriteItems}
+		groups={ms.groupedFilteredOptions}
+		hideOrgName={!showOrgName}
+		{highlightedId}
+>>>>>>> upstream/master
 		isEmpty={ms.isEmpty && ms.isCurrentModelInCache}
+		loadedItems={ms.loadedItems}
 		onOpenChange={ms.handleOpenChange}
 		onSearchChange={(v) => ms.setSearchTerm(v)}
 		onSearchKeyDown={handleSearchKeyDown}
+		onSelect={ms.handleSelect}
+		{quickItems}
 		searchTerm={ms.searchTerm}
-	>
-		{@render pickerList('px-2.5')}
-	</ModelsSelectorDrawer>
+		{showReasoning}
+		unavailableModel={ms.isCurrentModelInCache ? null : displayModel}
+	/>
 {:else}
 	<!-- a lone llama.cpp server has nothing to choose from: the trigger opens the
 	     manager instead, so the button is its own affordance. With the manager hidden

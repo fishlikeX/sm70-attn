@@ -6,6 +6,7 @@
  */
 export const SETTINGS_KEYS = {
 	AGENTIC_MAX_TURNS: 'agenticMaxTurns',
+	ALWAYS_SHOW_MESSAGE_STATS: 'alwaysShowMessageStats',
 	ALWAYS_SHOW_SIDEBAR_ON_DESKTOP: 'alwaysShowSidebarOnDesktop',
 	ALWAYS_SHOW_TOOL_CALL_CONTENT: 'alwaysShowToolCallContent',
 	API_KEY: 'apiKey',
@@ -29,6 +30,7 @@ export const SETTINGS_KEYS = {
 	DYNATEMP_RANGE: 'dynatemp_range',
 	ENABLE_CONTINUE_GENERATION: 'enableContinueGeneration',
 	ENABLE_DISCOVER_MODELS: 'enableDiscoverModels',
+	ENABLE_MCP: 'enableMcp',
 	EXCLUDE_REASONING_FROM_CONTEXT: 'excludeReasoningFromContext',
 	FREQUENCY_PENALTY: 'frequency_penalty',
 	FULL_HEIGHT_CODE_BLOCKS: 'fullHeightCodeBlocks',
@@ -44,6 +46,7 @@ export const SETTINGS_KEYS = {
 	// Display
 	PASTE_LONG_TEXT_TO_FILE_LEN: 'pasteLongTextToFileLen',
 	PDF_AS_IMAGE: 'pdfAsImage',
+	PDF_DPI: 'pdfDpi',
 	// Performance
 	PRE_ENCODE_CONVERSATION: 'preEncodeConversation',
 	PRESENCE_PENALTY: 'presence_penalty',
@@ -72,7 +75,10 @@ export const SETTINGS_KEYS = {
 	SHOW_THOUGHT_IN_PROGRESS: 'showThoughtInProgress',
 	SHOW_TOOL_CALL_IN_PROGRESS: 'showToolCallInProgress',
 	SINGLE_ROW_CHAT_FORM: 'singleRowChatForm',
+<<<<<<< HEAD
 	SURFACE_THEME: 'surfaceTheme',
+=======
+>>>>>>> upstream/master
 	SYMBOLIC_MATH_ENABLED: 'symbolicMathEnabled',
 	SYSTEM_MESSAGE: 'systemMessage',
 	// Sampling
@@ -82,6 +88,8 @@ export const SETTINGS_KEYS = {
 	TITLE_GENERATION_PROMPT: 'titleGenerationPrompt',
 	TITLE_GENERATION_USE_FIRST_LINE: 'titleGenerationUseFirstLine',
 	TITLE_GENERATION_USE_LLM: 'titleGenerationUseLLM',
+	TOOL_CALL_SHOWN_ARG: 'toolCallShownArg',
+	TOOL_CALL_SHOWN_ARG_OVERRIDES: 'toolCallShownArgOverrides',
 	TOP_K: 'top_k',
 	TOP_P: 'top_p',
 	TYP_P: 'typ_p',

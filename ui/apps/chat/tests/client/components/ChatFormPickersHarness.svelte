@@ -3,6 +3,16 @@
 		useChatFormPickers,
 		type UseChatFormPickersReturn
 	} from '#lib/hooks/use-chat-form-pickers.svelte.ts';
+<<<<<<< HEAD
+=======
+
+	interface Props {
+		cwd?: string | null;
+		serverHome?: string | null;
+	}
+
+	let { cwd = null, serverHome = null }: Props = $props();
+>>>>>>> upstream/master
 
 	let value = $state('');
 	let caretOffset = $state(0);
@@ -10,11 +20,16 @@
 
 	const pickers = useChatFormPickers({
 		canCompact: () => true,
+<<<<<<< HEAD
+=======
+		canEditSystemMessage: () => true,
+		editsCwdInline: () => true,
+>>>>>>> upstream/master
 		focusInput: () => {},
 		getCaretOffset: () => caretOffset,
-		getCwd: () => null,
+		getCwd: () => cwd,
 		getPickersRef: () => undefined,
-		getServerHome: () => null,
+		getServerHome: () => serverHome,
 		getShowModelSelector: () => true,
 		getValue: () => value,
 		hasCwdTools: () => true,
@@ -22,6 +37,12 @@
 		onCompact: () => {
 			calls.push('onCompact');
 		},
+<<<<<<< HEAD
+=======
+		onSystemMessage: () => {
+			calls.push('onSystemMessage');
+		},
+>>>>>>> upstream/master
 		openModelSelector: () => {
 			calls.push('openModelSelector');
 		},
@@ -40,6 +61,17 @@
 		value = text;
 		caretOffset = text.length;
 		pickers.handleInput();
+	}
+
+	// The same, with the caret at `|` in `text`: an edit somewhere in the middle.
+	export function typeAt(text: string) {
+		value = text.replace('|', '');
+		caretOffset = text.indexOf('|');
+		pickers.handleInput();
+	}
+
+	export function getCaretOffset() {
+		return caretOffset;
 	}
 
 	export function getValue() {

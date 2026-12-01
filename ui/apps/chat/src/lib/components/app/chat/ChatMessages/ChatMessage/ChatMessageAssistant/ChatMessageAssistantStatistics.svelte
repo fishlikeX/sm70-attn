@@ -30,6 +30,16 @@
 		predictedTokens={liveLlm.predicted_n}
 		promptMs={liveLlm.prompt_ms}
 		promptTokens={liveLlm.prompt_n}
+		taskStartedAt={agenticStore.getStartedAt(message.convId)}
+	/>
+{:else if showMessageStats && message.timings?.compaction}
+	{@const summary = message.timings.compaction}
+	<ChatMessageStatistics
+		mode={ChatMessageStatisticsMode.GENERATION}
+		predictedMs={summary.predicted_ms}
+		predictedTokens={summary.predicted_n}
+		promptMs={summary.prompt_ms}
+		promptTokens={summary.prompt_n}
 	/>
 {:else if showMessageStats && message.timings?.compaction}
 	{@const summary = message.timings.compaction}

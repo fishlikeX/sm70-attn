@@ -9,8 +9,13 @@ import { API_TOOLS, HEADERS, HOME_TILDE, SEARCH } from '#lib/constants/index.ts'
 import { BuiltInTool, GlobSearchType, ToolResponseField } from '#lib/enums/index.ts';
 import type { GlobEntry, ServerToolInfo, ToolExecutionResult } from '#lib/types/index.ts';
 import { getJsonHeaders } from '#lib/utils/api-headers.ts';
+<<<<<<< HEAD
 import { withBase } from '#lib/utils/base-path.ts';
 import { apiFetch, buildCaseInsensitiveGlob, joinPath, lastPathSegment } from '#lib/utils/index.ts';
+=======
+import { apiFetch, buildCaseInsensitiveGlob, joinPath, lastPathSegment } from '#lib/utils/index.ts';
+import { serverUrl } from '#lib/utils/server-config.ts';
+>>>>>>> upstream/master
 import { parseSseJsonStream, type SseJsonEvent } from '#lib/utils/sse.ts';
 
 export class ToolsService {
@@ -137,7 +142,11 @@ export class ToolsService {
 
 		if (cwd) headers[HEADERS.X_TOOL_CWD_HEADER] = cwd;
 
+<<<<<<< HEAD
 		const response = await fetch(withBase(API_TOOLS.EXECUTE), {
+=======
+		const response = await fetch(serverUrl(API_TOOLS.EXECUTE), {
+>>>>>>> upstream/master
 			body: JSON.stringify({ params, stream: true, tool: toolName }),
 			headers,
 			method: 'POST',

@@ -1,9 +1,13 @@
 <script lang="ts">
+<<<<<<< HEAD
 	import {
 		DialogConversationDelete,
 		SearchInput,
 		SidebarNavigationSearchResults
 	} from '#lib/components/app/index.ts';
+=======
+	import { SearchInput, SidebarNavigationSearchResults } from '#lib/components/app/index.ts';
+>>>>>>> upstream/master
 	import { ROUTES } from '#lib/constants/index.ts';
 	import { RouterService } from '#lib/services/router.service.ts';
 	import { chatStore, conversationsStore, deviceStore } from '#lib/stores/index.ts';
@@ -36,6 +40,7 @@
 		await goto(RouterService.chat(id));
 	}
 
+<<<<<<< HEAD
 	async function handleEditConversation(id: string) {
 		const conversation = conversationsStore.conversations.find((c) => c.id === id);
 
@@ -74,6 +79,8 @@
 		deleteDialogOpen = false;
 	}
 
+=======
+>>>>>>> upstream/master
 	function handleStopGeneration(id: string) {
 		chatStore.stopGenerationForChat(id);
 	}
@@ -105,8 +112,6 @@
 	<SidebarNavigationSearchResults
 		{currentChatId}
 		{filteredConversations}
-		onDelete={handleDeleteConversation}
-		onEdit={handleEditConversation}
 		onSelect={selectConversation}
 		onStop={handleStopGeneration}
 		{searchQuery}

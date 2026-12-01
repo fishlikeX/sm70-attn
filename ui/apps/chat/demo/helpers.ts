@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { demoMcpServerSettings } from './fixtures/demo-config.ts';
 import { generateTrace } from './fixtures/traces.ts';
 import { ScreencastRecorder } from './recorder.ts';
@@ -110,6 +111,26 @@ function installCursorOverlay(): void {
 		mount();
 	}
 }
+=======
+/**
+ * Llama Chat's demo fixtures on the harness in ui/lib/demo: settings, conversations and a mocked
+ * llama-server set the scene, or a Storybook story stands in for the app.
+ */
+
+import { demoMcpServerSettings } from './fixtures/demo-config.ts';
+import { mockLlamaServer, type MockServerOptions } from './fixtures/llama-server.ts';
+import { generateTrace } from './fixtures/traces.ts';
+import { Demo, prepareDemoPage, recordDemo } from '@ggml-org/llama-demo';
+import { type Locator, type Page, test as base, type TestInfo } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+const VIDEOS_DIR = resolve(import.meta.dirname, 'videos');
+const BRAND_DIR = resolve(import.meta.dirname, '../node_modules/@ggml-org/llama-brand');
+/** How long a demo waits for the app to be ready before it starts recording. */
+const APP_READY_TIMEOUT_MS = 90000;
+>>>>>>> upstream/master
 
 /** Seeds UI settings once per demo, so later reloads keep what the demo changed. */
 function seedSettings(config: Record<string, unknown>): void {
@@ -120,6 +141,7 @@ function seedSettings(config: Record<string, unknown>): void {
 	}
 }
 
+<<<<<<< HEAD
 /**
  * Swaps the page's microphone for one that hears only what `window.demoSpeak` plays into it,
  * silence otherwise. Chromium's fake capture device crashes the page, so voice input is
@@ -447,11 +469,26 @@ export class Demo {
 }
 
 interface DemoOptions {
+=======
+interface DemoOptions {
+	/** Empty conversations added to the library before the demo starts, e.g. to fill a list. */
+	chats: number;
+	/** Answers llama-server's endpoints in the browser instead (fixtures/llama-server.ts), so no model loads. */
+	mockServer: MockServerOptions | null;
+>>>>>>> upstream/master
 	/** Path the demo starts from. */
 	startPath: string;
 	/** Extra UI settings merged into the seeded config. */
 	settings: Record<string, unknown>;
 	/**
+<<<<<<< HEAD
+=======
+	 * Storybook story id (`?path=/story/<id>`) recorded instead of Llama Chat, from the Storybook
+	 * that DEMO_STORYBOOK starts: `ui` (Llama UI) or `chat` (Llama Chat).
+	 */
+	story: string;
+	/**
+>>>>>>> upstream/master
 	 * Conversations imported before the demo starts: built-in traces from
 	 * fixtures/traces.ts, or `<name>.jsonl` files from DEMO_TRACES_DATASET.
 	 */
@@ -478,8 +515,13 @@ function loadTrace(name: string, dir: string): string {
 	return readFileSync(join(dir, `${name}.jsonl`), 'utf8');
 }
 
+<<<<<<< HEAD
 /** Imports conversations through Settings > Import/Export, like a user would. */
 async function importTraces(page: Page, file: string): Promise<void> {
+=======
+/** Imports conversations through Settings > Data, like a user would. */
+export async function importTraces(page: Page, file: string): Promise<void> {
+>>>>>>> upstream/master
 	// the expanded sidebar adds the shortcut to the name
 	const settings = page.getByRole('button', { name: /^Settings(\s|$)/ }).first();
 	const reachable = (target: Locator) =>
@@ -515,6 +557,7 @@ async function importTraces(page: Page, file: string): Promise<void> {
 
 	const scope = (await page.getByRole('dialog').count()) > 0 ? page.getByRole('dialog') : page;
 
+<<<<<<< HEAD
 	await scope.getByText('Import/Export', { exact: true }).filter({ visible: true }).click();
 
 	const chooser = page.waitForEvent('filechooser');
@@ -523,6 +566,32 @@ async function importTraces(page: Page, file: string): Promise<void> {
 	await (await chooser).setFiles(file);
 	await page.getByRole('button', { name: /^Import \(\d+\)$/ }).click();
 	await page.getByRole('heading', { name: /^Imported \d+ conversation/ }).waitFor();
+=======
+	// the section is Data in the regrouped settings, Import/Export before
+	await scope
+		.getByText(/^(Data|Import\/Export)$/)
+		.filter({ visible: true })
+		.first()
+		.click();
+
+	const chooser = page.waitForEvent('filechooser');
+
+	await scope.getByRole('button', { name: /^Drop files here/ }).click();
+	await (await chooser).setFiles(file);
+
+	// one conversation gets a preview, then a prompt to open it; several get a picker, then a list
+	const notNow = page.getByRole('button', { exact: true, name: 'Not now' });
+	const importedList = page.getByRole('heading', { name: 'Imported Conversations' });
+
+	await page
+		.getByRole('button', { name: /^Import \(\d+\)$/ })
+		.or(page.getByRole('alertdialog').getByRole('button', { exact: true, name: 'Import' }))
+		.click();
+	await notNow.or(importedList).waitFor();
+
+	if (await notNow.isVisible()) await notNow.click();
+	else await page.keyboard.press('Escape');
+>>>>>>> upstream/master
 
 	// the app remembers the sidebar the import expanded; a demo starts with it collapsed, as on a
 	// first visit
@@ -533,6 +602,7 @@ async function importTraces(page: Page, file: string): Promise<void> {
 	});
 }
 
+<<<<<<< HEAD
 export const test = base.extend<DemoOptions & { demo: Demo }>({
 	demo: async ({ page }, use, testInfo) => {
 		await use(new Demo(page, `${testInfo.file}:${testInfo.title}`));
@@ -596,16 +666,153 @@ export const test = base.extend<DemoOptions & { demo: Demo }>({
 			`${JSON.stringify({ mp4, title: testInfo.title })}\n`
 		);
 		console.log(`demo video: ${mp4}`);
+=======
+/** The app's IndexedDB database and its conversations store, which a demo seeds. */
+const DEMO_DATABASE = 'LlamaUi';
+const DEMO_CONVERSATIONS_STORE = 'conversations';
+const HOUR_MS = 3_600_000;
+/** Names of the seeded conversations, repeated when a demo asks for more. */
+const DEMO_CHAT_NAMES = [
+	'Plan a trip to Lisbon',
+	'Explain tail recursion',
+	'Draft a polite follow-up',
+	'Summarize this changelog',
+	'Regex for ISO dates',
+	'Ideas for a weekend project',
+	'Debug a flaky test',
+	'Meal plan for the week'
+];
+
+/** Adds `count` empty conversations to the library, so a list has enough chats to fold. */
+async function seedChats(page: Page, count: number): Promise<void> {
+	await page.goto('/');
+	await page
+		.getByRole('textbox', { name: 'Type a message...' })
+		.waitFor({ timeout: APP_READY_TIMEOUT_MS });
+	await page.evaluate(
+		async ({ database, hourMs, names, store, total }) => {
+			const request = indexedDB.open(database);
+			const db = await new Promise<IDBDatabase>((resolve, reject) => {
+				request.onsuccess = () => resolve(request.result);
+				request.onerror = () => reject(request.error);
+			});
+			const tx = db.transaction(store, 'readwrite');
+
+			for (let i = 0; i < total; i++) {
+				tx.objectStore(store).put({
+					currNode: null,
+					id: `demo-chat-${i}`,
+					lastModified: Date.now() - i * hourMs,
+					name: names[i % names.length]
+				});
+			}
+
+			await new Promise((resolve) => (tx.oncomplete = resolve));
+			db.close();
+		},
+		{
+			database: DEMO_DATABASE,
+			hourMs: HOUR_MS,
+			names: DEMO_CHAT_NAMES,
+			store: DEMO_CONVERSATIONS_STORE,
+			total: count
+		}
+	);
+}
+
+/** Seeds settings, imports the traces, adds the chats and opens `startPath` in Llama Chat. */
+async function openChat(
+	page: Page,
+	settings: Record<string, unknown>,
+	startPath: string,
+	traces: string[],
+	chats: number,
+	testInfo: TestInfo
+): Promise<void> {
+	await page.addInitScript(seedSettings, {
+		mcpServers: JSON.stringify(demoMcpServerSettings()),
+		...settings
+	});
+
+	if (traces.length > 0) {
+		const dir = testInfo.outputPath('traces');
+		const file = join(dir, 'import.jsonl');
+
+		mkdirSync(dir, { recursive: true });
+		writeFileSync(file, traces.map((name) => loadTrace(name, dir)).join('\n'));
+		await page.goto('/');
+		await page
+			.getByRole('textbox', { name: 'Type a message...' })
+			.waitFor({ timeout: APP_READY_TIMEOUT_MS });
+		await importTraces(page, file);
+	}
+
+	if (chats > 0) await seedChats(page, chats);
+
+	await page.goto(startPath);
+
+	// a hash route after the import doesn't reload, which the conversations list needs
+	if (traces.length > 0 || chats > 0) await page.reload();
+
+	// a fresh checkout's dev server optimizes its dependencies on the first load and reloads the
+	// page, which can take well past an action's timeout; the recording has not started yet
+	await page
+		.getByRole('textbox', { name: 'Type a message...' })
+		.waitFor({ timeout: APP_READY_TIMEOUT_MS });
+}
+
+export const test = base.extend<DemoOptions & { demo: Demo }>({
+	chats: [0, { option: true }],
+	demo: async ({ page }, use, testInfo) => {
+		await use(new Demo(page, `${testInfo.file}:${testInfo.title}`));
+	},
+	mockServer: [null, { option: true }],
+
+	page: async (
+		{ chats, colorScheme, mockServer, page, settings, startPath, story, traces },
+		use,
+		testInfo
+	) => {
+		await prepareDemoPage(page, testInfo);
+
+		if (story && !process.env.DEMO_STORYBOOK) {
+			throw new Error('demo: a story demo needs DEMO_STORYBOOK=ui (Llama UI) or chat (Llama Chat)');
+		}
+
+		if (story) {
+			await page.goto(
+				`http://localhost:${process.env.DEMO_STORYBOOK_PORT}/iframe.html?id=${story}&viewMode=story`
+			);
+			await page.locator('#storybook-root > *').first().waitFor({ timeout: APP_READY_TIMEOUT_MS });
+		} else {
+			if (mockServer) await mockLlamaServer(page, mockServer);
+
+			await openChat(page, settings, startPath, traces, chats, testInfo);
+		}
+
+		await recordDemo(
+			page,
+			testInfo,
+			{ brandDir: BRAND_DIR, dark: colorScheme === 'dark', videosDir: VIDEOS_DIR },
+			() => use(page)
+		);
+>>>>>>> upstream/master
 	},
 
 	settings: [{}, { option: true }],
 
 	startPath: ['/', { option: true }],
 
+<<<<<<< HEAD
+=======
+	story: ['', { option: true }],
+
+>>>>>>> upstream/master
 	traces: [[], { option: true }]
 });
 
 export { expect } from '@playwright/test';
+<<<<<<< HEAD
 
 function slugify(text: string): string {
 	return text
@@ -613,3 +820,5 @@ function slugify(text: string): string {
 		.replace(/[^a-z0-9]+/g, '-')
 		.replace(/^-|-$/g, '');
 }
+=======
+>>>>>>> upstream/master

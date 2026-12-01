@@ -49,6 +49,7 @@ const preview: Preview = {
 			test: 'todo'
 		}
 	},
+<<<<<<< HEAD
 	globalTypes: {
 		// the light surface theme: Paper (white panels on a grey page) or Matte (grey glass on white)
 		surface: {
@@ -73,6 +74,9 @@ const preview: Preview = {
 
 			return story();
 		},
+=======
+	decorators: [
+>>>>>>> upstream/master
 		// `parameters.colorScheme` fixes a story to light or dark, whatever the viewer chose (a scene in a store screenshot)
 		(story, context) => ({
 			Component: ModeWatcherDecorator,

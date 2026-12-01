@@ -2,7 +2,12 @@
 	import { Button } from '@ggml-org/llama-ui/ui/button';
 	import * as Tooltip from '@ggml-org/llama-ui/ui/tooltip';
 	import { Plus } from '@lucide/svelte';
+<<<<<<< HEAD
 	import { ATTACHMENT_TOOLTIP_TEXT, ICON_CLASS_DEFAULT } from '#lib/constants/index.ts';
+=======
+	import { attachmentTooltipText, ICON_CLASS_DEFAULT } from '#lib/constants/index.ts';
+	import { agenticMode } from '#lib/stores/agentic-mode.svelte.ts';
+>>>>>>> upstream/master
 
 	interface Props {
 		disabled?: boolean;
@@ -21,13 +26,21 @@
 			type="button"
 			variant="ghost"
 		>
+<<<<<<< HEAD
 			<span class="sr-only">{ATTACHMENT_TOOLTIP_TEXT}</span>
+=======
+			<span class="sr-only">{attachmentTooltipText(agenticMode.enabled)}</span>
+>>>>>>> upstream/master
 
 			<Plus class={ICON_CLASS_DEFAULT} />
 		</Button>
 	</Tooltip.Trigger>
 
 	<Tooltip.Content>
+<<<<<<< HEAD
 		<p>{ATTACHMENT_TOOLTIP_TEXT}</p>
+=======
+		<p>{attachmentTooltipText(agenticMode.enabled)}</p>
+>>>>>>> upstream/master
 	</Tooltip.Content>
 </Tooltip.Root>

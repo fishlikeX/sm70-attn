@@ -1,4 +1,5 @@
 /**
+<<<<<<< HEAD
  * AgenticStore - Multi-turn agentic loop orchestration
  *
  * Drives the agentic loop over MCP tools: streams each LLM turn, detects
@@ -11,6 +12,30 @@
  */
 
 import { DEFAULT_AGENTIC_CONFIG, NEWLINE } from '#lib/constants/index.ts';
+=======
+ * AgenticStore - Llama Chat's side of the agentic loop
+ *
+ * The loop itself is `@ggml-org/llama-harness`: it streams each LLM turn, runs
+ * the tool calls and enforces the turn limit. This store gives it what the
+ * app owns: ChatService as its inference client, the enabled tools behind
+ * the permission gate, and the callbacks that persist each turn as one
+ * assistant message (with tool_calls) and one tool result message per call.
+ *
+ * Waits on the permission/continue/steering gates owned by {@link AgenticGates}.
+ */
+
+import {
+	createHarness,
+	type InferenceClient,
+	type InferenceEvent,
+	type Message,
+	type Tool,
+	type ToolCall,
+	type ToolContext,
+	type ToolResult
+} from '@ggml-org/llama-harness';
+import { DEFAULT_AGENTIC_CONFIG, NEWLINE, SETTINGS_KEYS } from '#lib/constants/index.ts';
+>>>>>>> upstream/master
 import {
 	AUDIO_MIME_TO_EXTENSION,
 	DATA_URI_BASE64_REGEX,
@@ -23,7 +48,12 @@ import {
 import { BuiltInTool, ToolPermissionDecision, ToolSource } from '#lib/enums/index.ts';
 import {
 	AttachmentType,
+<<<<<<< HEAD
 	ContentPartType,
+=======
+	HarnessEventType,
+	InferenceEventType,
+>>>>>>> upstream/master
 	MessageRole,
 	MimeTypePrefix,
 	ToolCallType
@@ -44,6 +74,7 @@ import type {
 	AgenticFlowCallbacks,
 	AgenticFlowOptions,
 	AgenticMessage,
+<<<<<<< HEAD
 	AgenticToolCallList,
 	AgenticToolPolicy,
 	SteeringMessage
@@ -66,6 +97,15 @@ import type {
 	DatabaseMessageExtraAudioFile,
 	DatabaseMessageExtraImageFile
 } from '#lib/types/database.js';
+=======
+	AgenticToolPolicy,
+	PendingPermissionRequest,
+	SteeringMessage
+} from '#lib/types/agentic.js';
+import type { ApiChatMessageData } from '#lib/types/api.js';
+import type { ChatMessagePromptProgress, ChatMessageTimings } from '#lib/types/chat.js';
+import type { DatabaseMessageExtra } from '#lib/types/database.js';
+>>>>>>> upstream/master
 import type {
 	AgenticConfig,
 	AgenticFlowParams,
@@ -76,12 +116,23 @@ import type {
 	ToolExecutionResult
 } from '#lib/types/index.ts';
 import type { OpenAIToolDefinition } from '#lib/types/mcp.js';
+<<<<<<< HEAD
 import {
 	executeBrowserInfoTool,
 	executeGetDatetimeTool,
 	getAudioInputFormat,
 	isAbortError
 } from '#lib/utils/index.ts';
+=======
+import { createAsyncQueue } from '#lib/utils/async-queue.ts';
+import {
+	executeBrowserInfoTool,
+	executeGetDatetimeTool,
+	isAbortError,
+	throwIfAborted
+} from '#lib/utils/index.ts';
+import { toolResultMediaParts } from '#lib/utils/media-content-parts.ts';
+>>>>>>> upstream/master
 import { SvelteMap } from 'svelte/reactivity';
 
 function createDefaultSession(): AgenticSession {
@@ -93,7 +144,13 @@ function createDefaultSession(): AgenticSession {
 		lastError: null,
 		liveLlm: null,
 		pendingPermissionRequest: null,
+<<<<<<< HEAD
 		streamingToolCall: null,
+=======
+		startedAt: null,
+		streamingToolCall: null,
+		toolCallStartedAt: {},
+>>>>>>> upstream/master
 		totalToolCalls: 0
 	};
 }
@@ -130,7 +187,12 @@ function toAgenticMessages(messages: ApiChatMessageData[]): AgenticMessage[] {
 
 		if (message.role === MessageRole.TOOL && message.tool_call_id) {
 			return {
+<<<<<<< HEAD
 				content: typeof message.content === 'string' ? message.content : '',
+=======
+				// a stored tool result can hold media parts after its text
+				content: message.content,
+>>>>>>> upstream/master
 				role: MessageRole.TOOL,
 				tool_call_id: message.tool_call_id
 			} satisfies AgenticMessage;
@@ -143,6 +205,16 @@ function toAgenticMessages(messages: ApiChatMessageData[]): AgenticMessage[] {
 	});
 }
 
+<<<<<<< HEAD
+=======
+/** The timings with the task's wall time since `startedAt` on its run totals, when it has them. */
+function withTotalTime<T extends ChatMessageTimings | undefined>(timings: T, startedAt: number): T {
+	if (!timings?.agentic) return timings;
+
+	return { ...timings, agentic: { ...timings.agentic, totalMs: Date.now() - startedAt } };
+}
+
+>>>>>>> upstream/master
 class AgenticStore {
 	// permission, continue and steering gates the loop waits on between turns
 	private gates = new AgenticGates();
@@ -243,9 +315,13 @@ class AgenticStore {
 		return this.gates.getPendingContinueRequest(conversationId);
 	}
 
+<<<<<<< HEAD
 	getPendingPermissionRequest(
 		conversationId: string
 	): { toolName: string; serverLabel: string } | null {
+=======
+	getPendingPermissionRequest(conversationId: string): PendingPermissionRequest | null {
+>>>>>>> upstream/master
 		return this.gates.getPendingPermissionRequest(conversationId);
 	}
 
@@ -268,10 +344,26 @@ class AgenticStore {
 		return session;
 	}
 
+<<<<<<< HEAD
+=======
+	/** When the running flow started (ms since epoch), or null when idle. */
+	getStartedAt(conversationId: string): number | null {
+		return this.sessions.get(conversationId)?.startedAt ?? null;
+	}
+
+>>>>>>> upstream/master
 	getStreamingToolCall(conversationId: string): { name: string; arguments: string } | null {
 		return this.sessions.get(conversationId)?.streamingToolCall ?? null;
 	}
 
+<<<<<<< HEAD
+=======
+	/** When a call of the running flow started (ms since epoch), or null when it has not. */
+	getToolCallStartedAt(conversationId: string, toolCallId: string): number | null {
+		return this.sessions.get(conversationId)?.toolCallStartedAt[toolCallId] ?? null;
+	}
+
+>>>>>>> upstream/master
 	getTotalToolCalls(conversationId: string): number {
 		return this.sessions.get(conversationId)?.totalToolCalls ?? 0;
 	}
@@ -358,6 +450,11 @@ class AgenticStore {
 			isRunning: true,
 			lastError: null,
 			liveLlm: null,
+<<<<<<< HEAD
+=======
+			startedAt: Date.now(),
+			toolCallStartedAt: {},
+>>>>>>> upstream/master
 			totalToolCalls: 0
 		});
 
@@ -386,7 +483,13 @@ class AgenticStore {
 			this.updateSession(conversationId, {
 				flowRootMessageId: null,
 				isRunning: false,
+<<<<<<< HEAD
 				liveLlm: null
+=======
+				liveLlm: null,
+				startedAt: null,
+				toolCallStartedAt: {}
+>>>>>>> upstream/master
 			});
 
 			if (hasMcpServers) {
@@ -407,6 +510,7 @@ class AgenticStore {
 		return `${MCP_ATTACHMENT_NAME_PREFIX}-${Date.now()}-${index}.${extension}`;
 	}
 
+<<<<<<< HEAD
 	private buildFinalTimings(
 		capturedTimings: ChatMessageTimings | undefined,
 		agenticTimings: ChatMessageAgenticTimings
@@ -423,6 +527,105 @@ class AgenticStore {
 		};
 	}
 
+=======
+	/**
+	 * Run a tool call where its source runs it: on llama-server, in the
+	 * browser or on an MCP server. Throws when the call fails.
+	 */
+	private async dispatchTool(params: {
+		callbacks: AgenticFlowCallbacks;
+		context: ToolContext;
+		conversationId: string;
+		effectiveModel: string;
+		toolCall: ToolCall;
+	}): Promise<ToolExecutionResult> {
+		const { callbacks, context, conversationId, effectiveModel, toolCall } = params;
+		const { signal } = context;
+		const toolName = toolCall.function.name;
+		const toolSource = toolsStore.getToolSource(toolName);
+
+		if (
+			toolSource === ToolSource.SERVER &&
+			toolName === BuiltInTool.SERVER_EXEC_SHELL_COMMAND &&
+			callbacks.createToolResultMessage &&
+			callbacks.updateToolResultMessage
+		) {
+			const args = this.parseToolArguments(toolCall.function.arguments);
+			const cwd = conversationsStore.activeConversation?.cwd;
+
+			// the first update creates the result message, so the output shows live
+			context.update('');
+
+			let accumulated = '';
+			let isError = false;
+
+			for await (const ev of ToolsService.streamTool(toolName, args, signal, cwd)) {
+				if (ev.chunk !== null) {
+					accumulated += ev.chunk;
+					context.update(accumulated);
+				}
+
+				if (ev.done) {
+					if (ev.error) {
+						accumulated = accumulated ? `${accumulated}\nError: ${ev.error}` : `Error: ${ev.error}`;
+						context.update(accumulated);
+						isError = true;
+					}
+
+					break;
+				}
+			}
+
+			return { content: accumulated, isError };
+		}
+
+		if (toolSource === ToolSource.SERVER) {
+			const args = this.parseToolArguments(toolCall.function.arguments);
+			const cwd = conversationsStore.activeConversation?.cwd;
+
+			return ToolsService.executeTool(toolName, args, signal, cwd);
+		}
+
+		if (toolSource === ToolSource.BROWSER) {
+			const args = this.parseToolArguments(toolCall.function.arguments);
+
+			if (toolName === BuiltInTool.BROWSER_GET_DATETIME) return executeGetDatetimeTool();
+
+			if (toolName === BuiltInTool.SERVER_GET_INFO) return executeBrowserInfoTool();
+
+			if (toolName === BuiltInTool.BROWSER_SEARCH_CHATS) {
+				return SearchChatsService.executeTool(args, conversationId);
+			}
+
+			if (toolName === BuiltInTool.BROWSER_READ_MEDIA) {
+				return ReadMediaService.executeTool(
+					args,
+					{
+						audio: modelsStore.props.modelSupportsAudio(effectiveModel),
+						vision: modelsStore.props.modelSupportsVision(effectiveModel)
+					},
+					signal,
+					conversationsStore.activeConversation?.cwd
+				);
+			}
+
+			return SandboxService.executeTool(toolName, args, signal);
+		}
+
+		const mcpCall: MCPToolCall = {
+			function: { arguments: toolCall.function.arguments, name: toolName },
+			id: toolCall.id
+		};
+		const executionResult = await mcpStore.executeTool(mcpCall, signal);
+
+		return { content: executionResult.content, isError: false };
+	}
+
+	/**
+	 * Run the harness and turn its events into the flow's callbacks and the
+	 * session state the UI reads.
+	 */
+>>>>>>> upstream/master
 	private async executeAgenticLoop(params: {
 		conversationId: string;
 		messages: ApiChatMessageData[];
@@ -437,7 +640,10 @@ class AgenticStore {
 			createAssistantMessage,
 			createToolResultMessage,
 			onAssistantTurnComplete,
+<<<<<<< HEAD
 			onAttachments,
+=======
+>>>>>>> upstream/master
 			onChunk,
 			onCompletionId,
 			onFlowComplete,
@@ -448,6 +654,7 @@ class AgenticStore {
 			onTurnComplete,
 			updateToolResultMessage
 		} = callbacks;
+<<<<<<< HEAD
 		const sessionMessages: AgenticMessage[] = toAgenticMessages(messages);
 
 		let capturedTimings: ChatMessageTimings | undefined;
@@ -468,12 +675,30 @@ class AgenticStore {
 
 		while (true) {
 			if (turn >= maxTurns) {
+=======
+		// the task's wall time, waits included, is stamped on every timings the run reports
+		const startedAt = this.sessions.get(conversationId)?.startedAt ?? Date.now();
+		const effectiveModel = options.model || modelsStore.models[0]?.model || '';
+		const harness = createHarness(this.inferenceClient(options, conversationId));
+		const harnessTools: Tool[] = tools.map((definition) => ({
+			definition,
+			execute: (toolCall, context) =>
+				this.executeTool({ callbacks, context, conversationId, effectiveModel, toolCall })
+		}));
+		// result messages of streaming tools, created while the tool runs, by tool call id
+		const streamedResults = new SvelteMap<string, { content: string; messageId: string }>();
+		const events = harness.run(toAgenticMessages(messages) as Message[], harnessTools, signal, {
+			interrupted: () => this.gates.hasPendingSteeringMessage(conversationId),
+			maxTurns: agenticConfig.maxTurns,
+			onTurnLimit: async () => {
+>>>>>>> upstream/master
 				// Turn limit reached - ask user whether to continue
 				const shouldContinue = await this.gates.requestContinue(conversationId, signal);
 
 				// Yield to allow Svelte to flush the UI update
 				await new Promise((r) => setTimeout(r, 0));
 
+<<<<<<< HEAD
 				if (!shouldContinue || signal?.aborted) {
 					onFlowComplete?.(this.buildFinalTimings(capturedTimings, agenticTimings));
 
@@ -736,12 +961,134 @@ class AgenticStore {
 							content: interruptedContent,
 							role: MessageRole.TOOL,
 							tool_call_id: remainingCall.id
+=======
+				return shouldContinue;
+			}
+		});
+
+		let totalToolCallCount = 0;
+		let lastStreamingToolCallName = '';
+		let lastStreamingToolCallArgsLength = 0;
+
+		for await (const event of events) {
+			switch (event.type) {
+				case HarnessEventType.TURN_START:
+					this.updateSession(conversationId, { currentTurn: event.turn });
+					lastStreamingToolCallName = '';
+					lastStreamingToolCallArgsLength = 0;
+
+					// the caller created the first turn's assistant message
+					if (event.turn > 1 && createAssistantMessage) await createAssistantMessage();
+
+					break;
+
+				case HarnessEventType.TEXT:
+					onChunk?.(event.delta);
+
+					break;
+
+				case HarnessEventType.REASONING:
+					onReasoningChunk?.(event.delta);
+
+					break;
+
+				case HarnessEventType.TOOL_CALL_DELTA: {
+					onToolCallsStreaming?.(event.toolCalls);
+
+					const streamingCall = event.toolCalls[0]?.function;
+
+					if (streamingCall) {
+						const name = streamingCall.name || '';
+						const args = streamingCall.arguments || '';
+						const argsLengthBucket = Math.floor(args.length / 100);
+
+						if (
+							name !== lastStreamingToolCallName ||
+							argsLengthBucket !== lastStreamingToolCallArgsLength
+						) {
+							lastStreamingToolCallName = name;
+							lastStreamingToolCallArgsLength = argsLengthBucket;
+							this.updateSession(conversationId, {
+								streamingToolCall: { arguments: args, name }
+							});
+						}
+					}
+
+					break;
+				}
+
+				case HarnessEventType.TIMINGS:
+					onTimings?.(event.timings, event.progress);
+
+					// completed turns + in-flight turn live counts
+					if (event.llm) this.updateSession(conversationId, { liveLlm: event.llm });
+
+					break;
+
+				case HarnessEventType.MODEL:
+					onModel?.(event.model);
+
+					break;
+
+				case HarnessEventType.COMPLETION_ID:
+					onCompletionId?.(event.id);
+
+					break;
+
+				case HarnessEventType.MESSAGE:
+					this.updateSession(conversationId, { streamingToolCall: null });
+
+					if (event.toolCalls && !event.final) {
+						totalToolCallCount += event.toolCalls.length;
+						this.updateSession(conversationId, { totalToolCalls: totalToolCallCount });
+					}
+
+					await onAssistantTurnComplete?.(
+						event.content,
+						event.reasoning,
+						withTotalTime(event.timings, startedAt),
+						event.toolCalls
+					);
+
+					break;
+
+				case HarnessEventType.TOOL_CALL: {
+					const started = this.sessions.get(conversationId)?.toolCallStartedAt ?? {};
+
+					this.updateSession(conversationId, {
+						toolCallStartedAt: { ...started, [event.toolCall.id]: Date.now() }
+					});
+
+					break;
+				}
+
+				case HarnessEventType.TOOL_UPDATE: {
+					if (!createToolResultMessage || !updateToolResultMessage) break;
+
+					const streamed = streamedResults.get(event.toolCall.id);
+
+					if (streamed) {
+						streamed.content = event.content;
+						await updateToolResultMessage(streamed.messageId, event.content);
+					} else {
+						const message = await createToolResultMessage(
+							event.toolCall.id,
+							event.content,
+							undefined,
+							conversationsStore.activeConversation?.cwd
+						);
+
+						streamedResults.set(event.toolCall.id, {
+							content: event.content,
+							messageId: message.id
+>>>>>>> upstream/master
 						});
 					}
 
 					break;
 				}
 
+<<<<<<< HEAD
 				const toolName = toolCall.function.name;
 				const serverLabel = toolsStore.getToolServerLabel(toolName);
 				// Ask for permission before executing the tool
@@ -989,6 +1336,123 @@ class AgenticStore {
 		}
 	}
 
+=======
+				case HarnessEventType.TOOL_RESULT: {
+					const { content } = event.result;
+					const attachments = (event.result.details as DatabaseMessageExtra[] | undefined) ?? [];
+					const extras = attachments.length > 0 ? attachments : undefined;
+					const streamed = streamedResults.get(event.toolCall.id);
+
+					if (streamed) {
+						// the message already shows the streamed output: rewrite it only when the result differs
+						if (extras || content !== streamed.content) {
+							await updateToolResultMessage?.(streamed.messageId, content, extras);
+						}
+					} else if (createToolResultMessage) {
+						// the extras go in with the message: appending them again would show each image twice
+						await createToolResultMessage(event.toolCall.id, content, extras);
+					}
+
+					break;
+				}
+
+				case HarnessEventType.TURN_END:
+					onTurnComplete?.(withTotalTime(event.timings, startedAt));
+
+					break;
+
+				case HarnessEventType.DONE:
+					onFlowComplete?.(withTotalTime(event.timings, startedAt));
+
+					break;
+
+				case HarnessEventType.ERROR:
+					onFlowComplete?.(withTotalTime(event.timings, startedAt));
+
+					throw event.error;
+			}
+		}
+	}
+
+	/**
+	 * A tool of the harness: the permission gate, then the call, then the
+	 * result with its media taken out of the text.
+	 */
+	private async executeTool(params: {
+		callbacks: AgenticFlowCallbacks;
+		context: ToolContext;
+		conversationId: string;
+		effectiveModel: string;
+		toolCall: ToolCall;
+	}): Promise<ToolResult> {
+		const { callbacks, context, conversationId, effectiveModel, toolCall } = params;
+		const toolName = toolCall.function.name;
+		const serverLabel = toolsStore.getToolServerLabel(toolName);
+		// Ask for permission before executing the tool
+		const permission = await this.gates.requestPermission(
+			conversationId,
+			toolName,
+			serverLabel,
+			toolCall.id,
+			context.signal
+		);
+
+		// Yield to allow Svelte to flush the UI update (hide permission dialog)
+		await new Promise((r) => setTimeout(r, 0));
+
+		throwIfAborted(context.signal);
+
+		// the time waiting for permission does not count
+		const toolStartTime = performance.now();
+
+		let execution: ToolExecutionResult;
+
+		// Streaming tools (currently only exec_shell_command): mark
+		// the session so the matching renderer can switch to live mode.
+		this.updateSession(conversationId, { executingToolCallId: toolCall.id });
+
+		try {
+			execution =
+				permission === ToolPermissionDecision.DENY
+					? { content: 'Tool execution was denied by the user.', isError: true }
+					: await this.dispatchTool({
+							callbacks,
+							context,
+							conversationId,
+							effectiveModel,
+							toolCall
+						});
+		} catch (error) {
+			if (isAbortError(error)) throw error;
+
+			execution = {
+				content: `Error: ${error instanceof Error ? error.message : String(error)}`,
+				isError: true
+			};
+		} finally {
+			this.updateSession(conversationId, { executingToolCallId: null });
+		}
+
+		const durationMs = performance.now() - toolStartTime;
+		const { attachments, cleanedResult } = this.extractBase64Attachments(execution.content);
+
+		return {
+			content: cleanedResult,
+			details: attachments,
+			durationMs,
+			isError: execution.isError,
+			parts: await toolResultMediaParts(
+				attachments,
+				{
+					audio: modelsStore.props.modelSupportsAudio(effectiveModel),
+					vision: modelsStore.props.modelSupportsVision(effectiveModel)
+				},
+				settingsStore.getConfig(SETTINGS_KEYS.MAX_IMAGE_RESOLUTION)
+			)
+		};
+	}
+
+>>>>>>> upstream/master
 	private extractBase64Attachments(result: string): {
 		cleanedResult: string;
 		attachments: DatabaseMessageExtra[];
@@ -1044,6 +1508,7 @@ class AgenticStore {
 		return { attachments, cleanedResult: cleanedLines.join(NEWLINE) };
 	}
 
+<<<<<<< HEAD
 	private normalizeToolCalls(toolCalls: ApiChatCompletionToolCall[]): AgenticToolCallList {
 		if (!toolCalls) return [];
 
@@ -1055,6 +1520,59 @@ class AgenticStore {
 			id: call?.id ?? `tool_${index}`,
 			type: (call?.type as ToolCallType.FUNCTION) ?? ToolCallType.FUNCTION
 		}));
+=======
+	/**
+	 * ChatService as the harness's inference client: one streamed completion
+	 * per turn, its callbacks turned into events.
+	 */
+	private inferenceClient(options: AgenticFlowOptions, conversationId: string): InferenceClient {
+		return {
+			stream: ({ messages, signal, tools }) => {
+				const events = createAsyncQueue<InferenceEvent>();
+
+				ChatService.sendMessage(
+					messages as ApiChatMessageData[],
+					{
+						...options,
+						onChunk: (chunk: string) =>
+							events.push({ delta: chunk, type: InferenceEventType.TEXT }),
+						onComplete: () => {
+							/* Completion handled after sendMessage resolves */
+						},
+						onCompletionId: (id: string) =>
+							events.push({ id, type: InferenceEventType.COMPLETION_ID }),
+						onError: (error: Error) => {
+							throw error;
+						},
+						onModel: (model: string) => events.push({ model, type: InferenceEventType.MODEL }),
+						onReasoningChunk: (chunk: string) =>
+							events.push({ delta: chunk, type: InferenceEventType.REASONING }),
+						onTimings: (timings?: ChatMessageTimings, progress?: ChatMessagePromptProgress) =>
+							events.push({ progress, timings, type: InferenceEventType.TIMINGS }),
+						onToolCallChunk: (serialized: string) => {
+							try {
+								events.push({
+									toolCalls: JSON.parse(serialized),
+									type: InferenceEventType.TOOL_CALLS
+								});
+							} catch {
+								/* Ignore parse errors during streaming */
+							}
+						},
+						stream: true,
+						tools
+					},
+					conversationId,
+					signal
+				).then(
+					() => events.close(),
+					(error: unknown) => events.fail(error)
+				);
+
+				return events;
+			}
+		};
+>>>>>>> upstream/master
 	}
 
 	private parseToolArguments(args: string | Record<string, unknown>): Record<string, unknown> {

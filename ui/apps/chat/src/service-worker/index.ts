@@ -4,13 +4,22 @@ import { assets, immutable } from '$app/manifest';
 import { self } from '$app/service-worker';
 
 const CACHE = `llama-ui-${version}`;
+<<<<<<< HEAD
 // sw.js is the legacy worker path; it must always come from the network
+=======
+// sw.js is the legacy worker path; it must always come from the network, as must config.json,
+// which a host may change between two loads of the same build
+>>>>>>> upstream/master
 const PRECACHE = [
 	'./',
 	'manifest.webmanifest',
 	'_app/version.json',
 	...immutable.map(({ path }) => path),
+<<<<<<< HEAD
 	...assets.map(({ path }) => path).filter((path) => path !== 'sw.js')
+=======
+	...assets.map(({ path }) => path).filter((path) => path !== 'sw.js' && path !== 'config.json')
+>>>>>>> upstream/master
 ].map((path) => new URL(withBase(path), self.location.href).href);
 const PRECACHE_PATHS = new Set(PRECACHE.map((href) => new URL(href).pathname));
 

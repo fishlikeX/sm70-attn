@@ -27,6 +27,15 @@ import { goto } from '$app/navigation';
 import { page } from '$app/state';
 import { SvelteSet } from 'svelte/reactivity';
 
+<<<<<<< HEAD
+=======
+interface ConversationShareOptions {
+	conversationId: string;
+	/** The message a share can end at, when it was started from one. */
+	messageId?: string;
+}
+
+>>>>>>> upstream/master
 interface GroupDialogOptions {
 	/** Group to rename; without it the dialog creates a new one. */
 	groupId?: string;
@@ -75,12 +84,27 @@ class UiStore {
 	/** Set when a flow outside the chat wants the composer focused once it can take it. */
 	composerFocusRequested = $state(false);
 
+<<<<<<< HEAD
+=======
+	/** Conversation the delete dialog asks about, `null` while closed. */
+	conversationDeleteId = $state<string | null>(null);
+
+	/** Conversation the rename dialog edits, `null` while closed. */
+	conversationRenameId = $state<string | null>(null);
+
+	/** The share the share dialog is open for, `null` while closed. */
+	conversationShare = $state<ConversationShareOptions | null>(null);
+
+>>>>>>> upstream/master
 	/** Repo the Discover dialog selects when it opens, set by a model row. */
 	discoverModelFocus = $state<string | null>(null);
 
 	/** Open state of the Discover dialog. */
 	discoverModelsOpen = $state(false);
+<<<<<<< HEAD
 
+=======
+>>>>>>> upstream/master
 	/** Sidebar sections showing all their chats past the preview, for this session. */
 	expandedSidebarSections = new SvelteSet<string>();
 
@@ -96,6 +120,12 @@ class UiStore {
 	/** Set while the user drags the sidebar edge, so width transitions can step aside. */
 	isSidebarResizing = $state(false);
 
+<<<<<<< HEAD
+=======
+	/** Open state of the MCP servers dialog. */
+	mcpServersOpen = $state(false);
+
+>>>>>>> upstream/master
 	/** Model the details drawer shows, a qualified id or a raw model name. */
 	modelDetailsFocus = $state<string | null>(null);
 
@@ -115,6 +145,7 @@ class UiStore {
 		return Boolean(settingsStore.getConfig(SETTINGS_KEYS.ENABLE_DISCOVER_MODELS));
 	}
 
+<<<<<<< HEAD
 	/**
 	 * Whether MCP shows in the sidebar. Off by default: most people have never heard of MCP,
 	 * so it waits behind its setting. Hiding it only hides the entry point: servers already
@@ -124,6 +155,8 @@ class UiStore {
 		return Boolean(settingsStore.getConfig(SETTINGS_KEYS.SHOW_MCP));
 	}
 
+=======
+>>>>>>> upstream/master
 	/** Whether the model details drawer is open. */
 	get isModelDetailsOpen(): boolean {
 		return this.modelDetailsFocus !== null;
@@ -185,12 +218,19 @@ class UiStore {
 		if (this.collapsedSidebarSections.has(id)) this.toggleSidebarSection(id);
 	}
 
+<<<<<<< HEAD
 	/** Whether a sidebar action shows: Models and MCP wait behind their settings. */
 	isSidebarActionShown(action: SidebarAction | undefined): boolean {
 		if (action === SidebarAction.MANAGE_MODELS) return this.isModelsManagerShown;
 
 		if (action === SidebarAction.MCP) return this.isMcpShown;
 
+=======
+	/** Whether a sidebar action shows: Models waits behind its setting. */
+	isSidebarActionShown(action: SidebarAction | undefined): boolean {
+		if (action === SidebarAction.MANAGE_MODELS) return this.isModelsManagerShown;
+
+>>>>>>> upstream/master
 		return true;
 	}
 
@@ -202,6 +242,24 @@ class UiStore {
 		return !this.collapsedSidebarSections.has(id);
 	}
 
+<<<<<<< HEAD
+=======
+	/** Ask to delete a conversation, from any of its menus. */
+	openConversationDelete(conversationId: string): void {
+		this.conversationDeleteId = conversationId;
+	}
+
+	/** Rename a conversation, from any of its menus. */
+	openConversationRename(conversationId: string): void {
+		this.conversationRenameId = conversationId;
+	}
+
+	/** Share a conversation to Hugging Face, from any of its menus or from a message. */
+	openConversationShare(options: ConversationShareOptions): void {
+		this.conversationShare = options;
+	}
+
+>>>>>>> upstream/master
 	/** Open the group dialog to create a group, or to rename `groupId`. */
 	openGroupDialog(options: GroupDialogOptions = {}): void {
 		this.groupDialog = options;
@@ -212,6 +270,14 @@ class UiStore {
 		this.groupPicker = options;
 	}
 
+<<<<<<< HEAD
+=======
+	/** Open the MCP servers dialog. */
+	openMcpServers(): void {
+		this.mcpServersOpen = true;
+	}
+
+>>>>>>> upstream/master
 	/** Open the model details drawer over the current page, without leaving it. */
 	openModelDetails(focus: string): void {
 		this.modelDetailsFocus = focus;

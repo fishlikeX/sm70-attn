@@ -2,7 +2,11 @@
  * CORS Proxy utility for routing requests through llama-server's CORS proxy.
  */
 
+<<<<<<< HEAD
 import { withBase } from './base-path';
+=======
+import { serverUrl } from './server-config';
+>>>>>>> upstream/master
 import { CORS_PROXY, CORS_PROXY_ENDPOINT } from '#lib/constants/index.ts';
 import { UrlProtocol } from '#lib/enums/index.ts';
 
@@ -12,7 +16,11 @@ import { UrlProtocol } from '#lib/enums/index.ts';
  * @returns URL pointing to the CORS proxy with target encoded
  */
 export function buildProxiedUrl(targetUrl: string): URL {
+<<<<<<< HEAD
 	const proxyPath = withBase(CORS_PROXY_ENDPOINT);
+=======
+	const proxyPath = serverUrl(CORS_PROXY_ENDPOINT);
+>>>>>>> upstream/master
 	const proxyUrl = new URL(proxyPath, window.location.origin);
 
 	proxyUrl.searchParams.set(CORS_PROXY.URL_PARAM, targetUrl);

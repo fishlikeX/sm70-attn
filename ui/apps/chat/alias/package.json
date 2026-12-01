@@ -1,6 +1,10 @@
 {
 	"name": "llama-chat",
+<<<<<<< HEAD
 	"version": "0.1.0",
+=======
+	"version": "0.4.0",
+>>>>>>> upstream/master
 	"description": "npx llama-chat: runs Llama Chat, the chat app for llama.cpp. Same as npx @ggml-org/llama-chat.",
 	"keywords": [
 		"llama.cpp",
@@ -28,6 +32,10 @@
 		"node": ">=20"
 	},
 	"dependencies": {
+<<<<<<< HEAD
 		"@ggml-org/llama-chat": "0.1.0"
+=======
+		"@ggml-org/llama-chat": "0.4.0"
+>>>>>>> upstream/master
 	}
 }

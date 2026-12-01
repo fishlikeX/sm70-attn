@@ -168,7 +168,11 @@ export const chatCommands: ChatFormCommand[] = [
 	},
 	{
 		action: ChatFormCommandAction.COMPACT,
+<<<<<<< HEAD
 		description: 'Summarize the conversation to free up context',
+=======
+		description: 'Summarize to free up context',
+>>>>>>> upstream/master
 		disabled: true,
 		keywords: ['summarize', 'context'],
 		name: 'compact'

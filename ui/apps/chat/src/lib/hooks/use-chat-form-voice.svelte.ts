@@ -27,7 +27,12 @@ import {
 	VOICE_CLIP_NAME_PREFIX,
 	VOICE_ELAPSED_TICK_MS,
 	VOICE_MODE_MESSAGE,
+<<<<<<< HEAD
 	VOICE_SEPARATE_MODEL_HINT_LOCALSTORAGE_KEY
+=======
+	VOICE_SEPARATE_MODEL_HINT_LOCALSTORAGE_KEY,
+	VOICE_WARMUP_REST_MS
+>>>>>>> upstream/master
 } from '#lib/constants/index.ts';
 import { BooleanString, ChatFormVoiceState, MimeTypeAudio, VoiceMode } from '#lib/enums/index.ts';
 import { VoiceService } from '#lib/services/voice.service.ts';
@@ -115,6 +120,11 @@ export function useChatFormVoice(options: UseChatFormVoiceOptions) {
 	let generation = 0;
 	// the pointer or the focus is on the microphone button, see prepare
 	let preparing = false;
+<<<<<<< HEAD
+=======
+	// waits for the pointer or the focus to rest on the button, see prepare
+	let restTimer: ReturnType<typeof setTimeout> | undefined;
+>>>>>>> upstream/master
 
 	const warmup = new MicrophoneWarmup();
 	const dictation = createDictation({
@@ -174,15 +184,38 @@ export function useChatFormVoice(options: UseChatFormVoiceOptions) {
 	}
 
 	/**
+<<<<<<< HEAD
 	 * Opens the microphone while the pointer or the focus is on its button, if the page may
 	 * already use it: by the click it has settled, so the first words are not quiet, and the
 	 * recording starts at once. Let go shortly after the pointer leaves (unprepare).
 	 */
 	async function prepare() {
+=======
+	 * Opens the microphone once the pointer or the focus rests on its button, if the page may
+	 * already use it: by the click it has settled, so the first words are not quiet, and the
+	 * recording starts at once. Each call (the pointer moving on the button) waits again, so
+	 * a pointer only passing over opens nothing. Let go shortly after it leaves (unprepare).
+	 */
+	function prepare() {
+>>>>>>> upstream/master
 		if (!recorder || state !== ChatFormVoiceState.IDLE || resolution.mode === VoiceMode.UNAVAILABLE)
 			return;
 
 		preparing = true;
+<<<<<<< HEAD
+=======
+		clearTimeout(restTimer);
+		restTimer = setTimeout(() => void openWarm(), VOICE_WARMUP_REST_MS);
+	}
+
+	async function openWarm() {
+		if (
+			!preparing ||
+			state !== ChatFormVoiceState.IDLE ||
+			resolution.mode === VoiceMode.UNAVAILABLE
+		)
+			return;
+>>>>>>> upstream/master
 
 		const wiring = await wiringFor(resolution.mode, resolution.transcriptionModel);
 
@@ -192,6 +225,10 @@ export function useChatFormVoice(options: UseChatFormVoiceOptions) {
 
 	function unprepare() {
 		preparing = false;
+<<<<<<< HEAD
+=======
+		clearTimeout(restTimer);
+>>>>>>> upstream/master
 		warmup.release();
 	}
 
@@ -214,6 +251,11 @@ export function useChatFormVoice(options: UseChatFormVoiceOptions) {
 
 		const run = ++generation;
 
+<<<<<<< HEAD
+=======
+		clearTimeout(restTimer);
+
+>>>>>>> upstream/master
 		try {
 			const wiring = await wiringFor(mode, model);
 			// the microphone the hover opened, when it is open for the same options
@@ -336,6 +378,10 @@ export function useChatFormVoice(options: UseChatFormVoiceOptions) {
 
 	onDestroy(() => {
 		preparing = false;
+<<<<<<< HEAD
+=======
+		clearTimeout(restTimer);
+>>>>>>> upstream/master
 		warmup.drop();
 
 		if (state !== ChatFormVoiceState.IDLE) cancel();

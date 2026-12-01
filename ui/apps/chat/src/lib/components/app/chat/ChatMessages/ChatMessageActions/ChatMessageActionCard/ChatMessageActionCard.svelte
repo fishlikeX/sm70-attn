@@ -5,10 +5,19 @@
 	interface Props {
 		icon: Component<{ class?: string }>;
 		message: Snippet;
+<<<<<<< HEAD
 		actions: Snippet;
 	}
 
 	let { actions, icon: IconComponent, message }: Props = $props();
+=======
+		/** What the decision is about, shown in full between the question and the actions. */
+		detail?: Snippet;
+		actions: Snippet;
+	}
+
+	let { actions, detail, icon: IconComponent, message }: Props = $props();
+>>>>>>> upstream/master
 </script>
 
 <div class="my-2 rounded-lg border border-(--action-card-border) bg-card p-3">
@@ -20,6 +29,15 @@
 		</span>
 	</div>
 
+<<<<<<< HEAD
+=======
+	{#if detail}
+		<div class="min-w-0">
+			{@render detail()}
+		</div>
+	{/if}
+
+>>>>>>> upstream/master
 	<div class="flex flex-wrap items-center gap-2">
 		{@render actions()}
 	</div>

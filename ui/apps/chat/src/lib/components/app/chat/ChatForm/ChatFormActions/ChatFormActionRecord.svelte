@@ -27,7 +27,14 @@
 		/** With `secondary`: filled like the stop button it stands beside, not bare. */
 		filled?: boolean;
 		onMicClick?: () => void;
+<<<<<<< HEAD
 		/** A mouse or the focus came to the button: a press may follow, the microphone can open. */
+=======
+		/**
+		 * A mouse or the focus is on the button: a press may follow, the microphone can open
+		 * once it rests there. Called again as the pointer moves on it.
+		 */
+>>>>>>> upstream/master
 		onPrepare?: () => void;
 		/** It left again without a press. */
 		onPrepareEnd?: () => void;
@@ -70,6 +77,14 @@
 		if (event.pointerType !== PointerType.TOUCH && !isRecording) onPrepare?.();
 	}
 
+<<<<<<< HEAD
+=======
+	// the pointer still moving over the button is passing, so the wait for it to rest restarts
+	function handlePointerMove(event: PointerEvent) {
+		if (event.pointerType !== PointerType.TOUCH && !isRecording) onPrepare?.();
+	}
+
+>>>>>>> upstream/master
 	function handlePointerLeave(event: PointerEvent) {
 		if (event.pointerType !== PointerType.TOUCH) onPrepareEnd?.();
 	}
@@ -110,6 +125,10 @@
 				onpointerdown={handlePointerDown}
 				onpointerenter={handlePointerEnter}
 				onpointerleave={handlePointerLeave}
+<<<<<<< HEAD
+=======
+				onpointermove={handlePointerMove}
+>>>>>>> upstream/master
 				type="button"
 				variant={isRecording || showWarning
 					? 'ghost'

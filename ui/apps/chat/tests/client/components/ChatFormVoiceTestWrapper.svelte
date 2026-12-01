@@ -6,8 +6,13 @@
 	interface Props {
 		/** A reply is streaming: the form offers stop in place of send. */
 		isLoading?: boolean;
+<<<<<<< HEAD
 		/** The form's message and files, kept in step with it for the test to read, and how often it sent. */
 		state: { files: ChatUploadedFile[]; sent?: number; value: string };
+=======
+		/** The form's message and files, kept in step with it for the test to read, and how often it sent or stopped. */
+		state: { files: ChatUploadedFile[]; sent?: number; stopped?: number; value: string };
+>>>>>>> upstream/master
 		voiceRecorder: VoiceRecorderLike;
 	}
 
@@ -19,6 +24,10 @@
 		bind:uploadedFiles={state.files}
 		bind:value={state.value}
 		{isLoading}
+<<<<<<< HEAD
+=======
+		onStop={() => (state.stopped = (state.stopped ?? 0) + 1)}
+>>>>>>> upstream/master
 		onSubmit={() => (state.sent = (state.sent ?? 0) + 1)}
 		{voiceRecorder}
 	/>

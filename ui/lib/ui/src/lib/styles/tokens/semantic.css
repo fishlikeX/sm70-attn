@@ -6,6 +6,7 @@
  * mixed from another semantic token by a fixed rule and so follows it through every theme. The rules:
  * soft text is the text colour at 70%; a hover fill is the fill at 90%; a status surface is its fill mixed
  * into the page and a status line its fill mixed into the default line; a dark shadow is the light one,
+<<<<<<< HEAD
  * --elevation-strength times as dense. Derivations are declared once, in :root: .dark and .theme-matte sit
  * on the same element, so they resolve from that theme's picks.
  *
@@ -15,6 +16,15 @@
  */
 :root {
 	/* surfaces: what a region of the page sits on. Paper: the page a faint grey, so glass, fields
+=======
+ * --elevation-strength times as dense. Derivations are declared once, in :root: .dark sits on the
+ * same element, so they resolve from that theme's picks.
+ *
+ * The light surfaces are paper: white panels, fields and keys on a faint grey page.
+ */
+:root {
+	/* surfaces: what a region of the page sits on. The page a faint grey, so glass, fields
+>>>>>>> upstream/master
 	   and keys, white, sit lighter than it */
 	--surface-page: var(--neutral-25);
 	--surface-muted: var(--neutral-100);
@@ -133,6 +143,7 @@
 	--blur-control: 0.75rem;
 }
 
+<<<<<<< HEAD
 /* Matte, the alternative light theme: grey glass on a white page, fields on the page colour */
 .theme-matte:not(.dark) {
 	--surface-page: var(--neutral-0);
@@ -141,6 +152,8 @@
 	--field-background: var(--surface-page);
 }
 
+=======
+>>>>>>> upstream/master
 .dark {
 	--surface-page: var(--neutral-925);
 	--surface-muted: var(--neutral-800);

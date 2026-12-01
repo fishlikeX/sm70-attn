@@ -1,9 +1,18 @@
 <script lang="ts">
+<<<<<<< HEAD
 	import { PanelLeftClose, PanelLeftOpen, Search } from '@lucide/svelte';
+=======
+	import { Button } from '@ggml-org/llama-ui/ui/button';
+	import { PanelLeftClose, PanelLeftOpen, Search, Settings, SquarePen } from '@lucide/svelte';
+>>>>>>> upstream/master
 	import {
 		ActionIcon,
 		DialogConversationDelete,
 		DialogConversationRename,
+<<<<<<< HEAD
+=======
+		DialogConversationShare,
+>>>>>>> upstream/master
 		DialogDiscoverModels,
 		DialogGroup,
 		DialogGroupPicker,
@@ -12,17 +21,28 @@
 		DialogSettingsChat,
 		Logo,
 		ModelsManagerModelDrawer,
+<<<<<<< HEAD
+=======
+		SettingsSheet,
+>>>>>>> upstream/master
 		SidebarNavigationActions,
 		SidebarNavigationConversationList,
 		SidebarNavigationFooter
 	} from '#lib/components/app/index.ts';
 	import {
 		ROUTES,
+<<<<<<< HEAD
 		SIDEBAR_ACTIONS_ITEMS,
 		SIDEBAR_COLLAPSE_WIDTH,
 		SIDEBAR_COLLAPSED_WIDTH,
 		SIDEBAR_CONTENT_FADE_MS,
 		SIDEBAR_FOOTER_ITEMS,
+=======
+		SIDEBAR_COLLAPSE_WIDTH,
+		SIDEBAR_COLLAPSED_WIDTH,
+		SIDEBAR_CONTENT_FADE_MS,
+		SIDEBAR_KEYS_TEXT,
+>>>>>>> upstream/master
 		SIDEBAR_MAX_WIDTH,
 		SIDEBAR_MIN_WIDTH,
 		SIDEBAR_OVERSTRETCH_PX,
@@ -41,10 +61,17 @@
 		settingsStore,
 		uiStore
 	} from '#lib/stores/index.ts';
+<<<<<<< HEAD
 	import { buildConversationTree, remToPx } from '#lib/utils/index.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { tick } from 'svelte';
+=======
+	import { buildConversationTree, hapticTap, remToPx } from '#lib/utils/index.ts';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { tick, untrack } from 'svelte';
+>>>>>>> upstream/master
 	import { SvelteSet } from 'svelte/reactivity';
 	import { fade } from 'svelte/transition';
 
@@ -171,10 +198,16 @@
 	let isSelectionMode = $state(false);
 	let selectedIds = new SvelteSet<string>();
 
+<<<<<<< HEAD
 	let renameDialogOpen = $state(false);
 	let settingsDialogOpen = $state(false);
 	let mcpDialogOpen = $state(false);
 	let renameTargetConversationId = $state<string | null>(null);
+=======
+	let settingsDialogOpen = $state(false);
+	// a phone's settings: a sheet over the page, where a desktop or tablet opens the dialog
+	let settingsSheetOpen = $state(false);
+>>>>>>> upstream/master
 	let renameDraft = $state('');
 	let renameOriginalTitle = $state('');
 
@@ -312,6 +345,7 @@
 		navigateBehind(() => goto(RouterService.chat(id)));
 	}
 
+<<<<<<< HEAD
 	async function handleEditConversation(id: string) {
 		const conversation = conversationsStore.conversations.find((conv) => conv.id === id);
 
@@ -325,6 +359,27 @@
 
 	async function handleRenameConfirm() {
 		const id = renameTargetConversationId;
+=======
+	// the sidebar hosts the rename and delete dialogs for every conversation menu, tabs included
+	let renameTarget = $derived(
+		conversationsStore.conversations.find((conv) => conv.id === uiStore.conversationRenameId)
+	);
+
+	let renameTargetId = $derived(renameTarget?.id);
+
+	// a fresh draft every time the rename dialog opens, not when the conversation changes under it
+	$effect.pre(() => {
+		if (!renameTargetId) return;
+
+		untrack(() => {
+			renameOriginalTitle = renameTarget?.name ?? '';
+			renameDraft = renameOriginalTitle;
+		});
+	});
+
+	async function handleRenameConfirm() {
+		const id = renameTarget?.id;
+>>>>>>> upstream/master
 
 		if (!id) return;
 
@@ -334,6 +389,7 @@
 
 		await conversationsStore.updateConversationName(id, nextName);
 
+<<<<<<< HEAD
 		renameDialogOpen = false;
 		renameTargetConversationId = null;
 	}
@@ -341,10 +397,18 @@
 	function handleRenameCancel() {
 		renameDialogOpen = false;
 		renameTargetConversationId = null;
+=======
+		uiStore.conversationRenameId = null;
+	}
+
+	function handleRenameCancel() {
+		uiStore.conversationRenameId = null;
+>>>>>>> upstream/master
 		renameDraft = '';
 		renameOriginalTitle = '';
 	}
 
+<<<<<<< HEAD
 	let deleteDialogOpen = $state(false);
 	let deleteTargetId = $state<string | null>(null);
 
@@ -361,6 +425,12 @@
 		const id = deleteTargetId;
 
 		deleteDialogOpen = false;
+=======
+	async function handleDeleteConfirm() {
+		const id = uiStore.conversationDeleteId;
+
+		uiStore.conversationDeleteId = null;
+>>>>>>> upstream/master
 
 		if (!id) return;
 
@@ -368,7 +438,11 @@
 	}
 
 	function handleDeleteCancel() {
+<<<<<<< HEAD
 		deleteDialogOpen = false;
+=======
+		uiStore.conversationDeleteId = null;
+>>>>>>> upstream/master
 	}
 
 	function handleStopGeneration(id: string) {
@@ -542,6 +616,7 @@
 				openDialog(() => uiStore.openModelsManager());
 
 				break;
+<<<<<<< HEAD
 			// dialogs on a desktop or tablet; on a phone, pages of their own
 			case SidebarAction.MCP:
 				if (isOnMobile) navigateBehind(() => goto(ROUTES.MCP_SERVERS));
@@ -550,6 +625,12 @@
 				break;
 			case SidebarAction.SETTINGS:
 				if (isOnMobile) navigateBehind(() => goto(ROUTES.SETTINGS));
+=======
+			// a dialog on a desktop or tablet; on a phone, a sheet
+			case SidebarAction.SETTINGS:
+				// the sheet rises over the sidebar, which stays open behind it
+				if (isOnMobile) settingsSheetOpen = true;
+>>>>>>> upstream/master
 				else openDialog(() => (settingsDialogOpen = true));
 
 				break;
@@ -665,6 +746,7 @@
 					: ''}"
 				inert={isStripHidden}
 			>
+<<<<<<< HEAD
 				<!-- a phone has no footer: its items join these -->
 				<SidebarNavigationActions
 					class="px-2 md:my-3"
@@ -675,6 +757,20 @@
 
 				<div
 					class="flex min-h-0 flex-1 flex-col overflow-y-auto opacity-(--sidebar-fade) max-md:pb-safe-2"
+=======
+				<!-- a phone has New chat and Settings pinned under the conversations instead -->
+				{#if !isOnMobile}
+					<SidebarNavigationActions
+						class="px-2 md:my-3"
+						onAction={handleSidebarAction}
+						onNavigate={navigateBehind}
+					/>
+				{/if}
+
+				<!-- on a phone only the conversations scroll, fading out above the pinned keys -->
+				<div
+					class="flex min-h-0 flex-1 flex-col overflow-y-auto opacity-(--sidebar-fade) max-md:pb-6 max-md:mask-[linear-gradient(to_bottom,black_calc(100%-1.5rem),transparent)]"
+>>>>>>> upstream/master
 				>
 					<SidebarNavigationConversationList
 						{allSelectedArePinned}
@@ -688,8 +784,11 @@
 						onBulkExport={handleBulkExport}
 						onBulkPinToggle={handleBulkPinToggle}
 						onCloseSelection={exitSelectionMode}
+<<<<<<< HEAD
 						onDelete={handleDeleteConversation}
 						onEdit={handleEditConversation}
+=======
+>>>>>>> upstream/master
 						onEnterSelectionMode={enterSelectionMode}
 						onRowMouseDown={handleRowMouseDown}
 						onSelect={selectConversation}
@@ -705,10 +804,45 @@
 					/>
 				</div>
 
+<<<<<<< HEAD
 				<!-- the footer, at the bottom of the sidebar and of its collapsed strip alike (a
 				     phone lists its items with the actions above) -->
 				{#if !isOnMobile}
 					<SidebarNavigationFooter onAction={handleSidebarAction} />
+=======
+				<!-- the footer, at the bottom of the sidebar and of its collapsed strip alike; a
+				     phone pins Settings to its left corner and New chat to its right -->
+				{#if !isOnMobile}
+					<SidebarNavigationFooter onAction={handleSidebarAction} />
+				{:else}
+					<div class="flex shrink-0 items-center justify-between px-2 pb-safe-3">
+						<ActionIcon
+							ariaLabel={SIDEBAR_KEYS_TEXT.SETTINGS}
+							class="matte-key size-12 rounded-full! bg-card! hover:bg-card! dark:bg-muted-foreground/15! dark:hover:bg-muted-foreground/15!"
+							icon={Settings}
+							iconSize="size-5"
+							onclick={() => {
+								hapticTap();
+								handleSidebarAction(SidebarAction.SETTINGS);
+							}}
+							size="lg"
+						/>
+
+						<!-- the sidebar's main action, so the one primary key on it -->
+						<Button
+							class="h-12 rounded-(--chat-form-single-row-radius) text-body"
+							onclick={() => {
+								hapticTap();
+								handleSidebarAction(SidebarAction.NEW_CHAT);
+							}}
+							size="lg"
+						>
+							<SquarePen class="size-icon-md" />
+
+							{SIDEBAR_KEYS_TEXT.NEW_CHAT}
+						</Button>
+					</div>
+>>>>>>> upstream/master
 				{/if}
 			</div>
 		</div>
@@ -743,7 +877,11 @@
 {/if}
 
 <DialogConversationRename
+<<<<<<< HEAD
 	bind:open={renameDialogOpen}
+=======
+	bind:open={() => !!renameTarget, (open) => !open && handleRenameCancel()}
+>>>>>>> upstream/master
 	bind:value={renameDraft}
 	currentTitle={renameOriginalTitle}
 	onCancel={handleRenameCancel}
@@ -751,16 +889,30 @@
 />
 
 <DialogConversationDelete
+<<<<<<< HEAD
 	bind:open={deleteDialogOpen}
+=======
+	bind:open={() => uiStore.conversationDeleteId !== null, (open) => !open && handleDeleteCancel()}
+>>>>>>> upstream/master
 	onCancel={handleDeleteCancel}
 	onConfirm={handleDeleteConfirm}
 />
 
 <DialogSettingsChat bind:open={settingsDialogOpen} />
 
+<<<<<<< HEAD
 <DialogSearch bind:open={searchOpen} onAction={handleSidebarAction} />
 
 <DialogMcpServers bind:open={mcpDialogOpen} />
+=======
+{#if isOnMobile}
+	<SettingsSheet bind:open={settingsSheetOpen} />
+{/if}
+
+<DialogSearch bind:open={searchOpen} onAction={handleSidebarAction} />
+
+<DialogMcpServers bind:open={uiStore.mcpServersOpen} />
+>>>>>>> upstream/master
 
 <DialogDiscoverModels bind:open={uiStore.discoverModelsOpen} />
 
@@ -768,6 +920,11 @@
 
 <DialogGroupPicker />
 
+<<<<<<< HEAD
+=======
+<DialogConversationShare />
+
+>>>>>>> upstream/master
 <ModelsManagerModelDrawer />
 
 <style>

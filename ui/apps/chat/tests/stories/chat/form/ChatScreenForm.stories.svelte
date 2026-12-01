@@ -21,7 +21,11 @@
 	} from './fixtures';
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import ChatScreenForm from '#lib/components/app/chat/ChatScreen/ChatScreenForm.svelte';
+<<<<<<< HEAD
 	import { ATTACHMENT_TOOLTIP_TEXT } from '#lib/constants/index.ts';
+=======
+	import { attachmentTooltipText } from '#lib/constants/index.ts';
+>>>>>>> upstream/master
 	import { expect, screen } from 'storybook/test';
 
 	const { Story } = defineMeta({
@@ -170,7 +174,11 @@
 	args={{ class: FORM_CLASS }}
 	name="AddMenuOpen"
 	play={async ({ canvas, userEvent }) => {
+<<<<<<< HEAD
 		await userEvent.click(await canvas.findByRole('button', { name: ATTACHMENT_TOOLTIP_TEXT }));
+=======
+		await userEvent.click(await canvas.findByRole('button', { name: attachmentTooltipText(true) }));
+>>>>>>> upstream/master
 		await screen.findByRole('menu');
 	}}
 />

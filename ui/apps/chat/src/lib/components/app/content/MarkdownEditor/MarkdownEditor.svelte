@@ -13,6 +13,10 @@
 <script lang="ts">
 	import '#lib/styles/katex-custom.scss';
 	import MarkdownSurface from '../MarkdownContent/MarkdownSurface.svelte';
+<<<<<<< HEAD
+=======
+	import { autoCloseCodeFence } from './markdown-code-fence';
+>>>>>>> upstream/master
 	import {
 		markdownLivePreview,
 		type MarkdownLivePreviewOptions,
@@ -89,7 +93,11 @@
 		{ fontStyle: 'italic', tag: tags.emphasis },
 		{ color: 'var(--fg-muted)', fontStyle: 'italic', tag: tags.quote },
 		{ opacity: '0.7', tag: tags.strikethrough, textDecoration: 'line-through' },
+<<<<<<< HEAD
 		{ fontFamily: 'var(--font-mono)', fontSize: '0.875rem', tag: tags.monospace }
+=======
+		{ fontFamily: 'var(--font-mono)', tag: tags.monospace }
+>>>>>>> upstream/master
 	]);
 
 	// The markdown language alone: markdown() would also bring the html, css and
@@ -166,6 +174,11 @@
 					),
 					keymap.of([...markdownKeymap, ...defaultKeymap, ...historyKeymap]),
 					markdownSupport,
+<<<<<<< HEAD
+=======
+					// the third backtick of a fence opens a code block that is already closed
+					autoCloseCodeFence(),
+>>>>>>> upstream/master
 					previewCompartment.of(previewExtension()),
 					editableCompartment.of(EditorView.editable.of(!disabled)),
 					EditorView.lineWrapping,
@@ -389,7 +402,10 @@
 	div :global(.cm-md-raw-code) {
 		padding-inline: 1rem;
 		font-family: var(--font-mono);
+<<<<<<< HEAD
 		font-size: 0.875rem;
+=======
+>>>>>>> upstream/master
 		background: var(--surface-code);
 		border-inline: 1px solid color-mix(in oklch, var(--line-default) 30%, transparent);
 	}

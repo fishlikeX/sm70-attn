@@ -1,7 +1,11 @@
 <script lang="ts" module>
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import ChatScreenForm from '#lib/components/app/chat/ChatScreen/ChatScreenForm.svelte';
+<<<<<<< HEAD
 	import { ATTACHMENT_TOOLTIP_TEXT } from '#lib/constants/index.ts';
+=======
+	import { attachmentTooltipText } from '#lib/constants/index.ts';
+>>>>>>> upstream/master
 	import { expect, screen, waitFor } from 'storybook/test';
 
 	const { Story } = defineMeta({
@@ -23,7 +27,7 @@
 		await userEvent.clear(editor);
 		await userEvent.type(editor, 'What is the meaning of life?');
 
-		const trigger = await canvas.findByRole('button', { name: ATTACHMENT_TOOLTIP_TEXT });
+		const trigger = await canvas.findByRole('button', { name: attachmentTooltipText(true) });
 
 		trigger.focus();
 		await expect(trigger).toHaveFocus();
@@ -38,7 +42,7 @@
 	args={{ class: 'max-w-[56rem] w-[calc(100vw-2rem)]' }}
 	name="AddDropdownFocusesFirstEnabled"
 	play={async ({ canvas, userEvent }) => {
-		const trigger = await canvas.findByRole('button', { name: ATTACHMENT_TOOLTIP_TEXT });
+		const trigger = await canvas.findByRole('button', { name: attachmentTooltipText(true) });
 
 		trigger.focus();
 		await userEvent.keyboard('{Enter}');

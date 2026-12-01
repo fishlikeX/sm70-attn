@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { SurfaceTheme } from '#lib/enums/index.ts';
 
 /**
@@ -10,6 +11,8 @@ export function applySurfaceTheme(theme: unknown): void {
 	document.documentElement.classList.toggle('theme-matte', theme === SurfaceTheme.MATTE);
 }
 
+=======
+>>>>>>> upstream/master
 /**
  * Converts a rem CSS value to pixels based on the document root font size.
  */

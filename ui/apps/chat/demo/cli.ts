@@ -1,5 +1,9 @@
 /**
+<<<<<<< HEAD
  * Records demo videos for pull requests and docs.
+=======
+ * Records Llama Chat's demo videos with the harness in ui/lib/demo:
+>>>>>>> upstream/master
  *
  *   node demo/cli.ts pr <number>   record the ```ts demo block from a PR description, a video per test
  *                                  (--trust <sha> to record someone else's PR at that head commit)
@@ -10,6 +14,7 @@
  */
 
 import { DEMO_TRACES, generateTrace } from './fixtures/traces.ts';
+<<<<<<< HEAD
 import { type DemoStorage, getDemoStorage, getPublicUrl } from './storage.ts';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -361,6 +366,15 @@ async function recordDocs(): Promise<void> {
 		rmSync(RUNS_DIR, { force: true, recursive: true });
 	}
 }
+=======
+import { runDemoCli } from '@ggml-org/llama-demo/cli';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+const DEMO_DIR = import.meta.dirname;
+const TRACES_DIR = join(DEMO_DIR, 'traces');
+>>>>>>> upstream/master
 
 /** Writes the built-in traces to demo/traces/ and uploads them to the traces dataset. */
 function writeTraces(): void {
@@ -396,6 +410,7 @@ function writeTraces(): void {
 	);
 }
 
+<<<<<<< HEAD
 const [command, arg, ...flags] = process.argv.slice(2);
 const trustIndex = flags.indexOf('--trust');
 
@@ -409,3 +424,12 @@ if (command === 'pr' && arg) {
 	console.error('usage: node demo/cli.ts pr <number> [--trust <sha>] | docs | traces');
 	process.exit(1);
 }
+=======
+await runDemoCli({
+	commands: { traces: writeTraces },
+	demoDir: DEMO_DIR,
+	dir: resolve(DEMO_DIR, '..'),
+	// Chat builds Llama UI from source, and DEMO_STORYBOOK=ui runs its Storybook
+	linkNodeModules: ['../../lib/ui']
+});
+>>>>>>> upstream/master

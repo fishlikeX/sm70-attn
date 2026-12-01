@@ -20,6 +20,10 @@
 		runJavascriptSection,
 		searchResultsSection,
 		seedChatStory,
+<<<<<<< HEAD
+=======
+		toolSearchSection,
+>>>>>>> upstream/master
 		writeFileSection
 	} from './fixtures';
 	import { defineMeta } from '@storybook/addon-svelte-csf';
@@ -125,6 +129,13 @@
 			<ChatMessageToolCallBlock isStreaming={false} open section={readMediaSection} />
 		</StateGalleryItem>
 
+<<<<<<< HEAD
+=======
+		<StateGalleryItem label="Load tools on demand" note="tool_search select query">
+			<ChatMessageToolCallBlock isStreaming={false} open section={toolSearchSection} />
+		</StateGalleryItem>
+
+>>>>>>> upstream/master
 		<StateGalleryItem label="Search results">
 			<ChatMessageToolCallBlock isStreaming={false} open section={searchResultsSection} />
 		</StateGalleryItem>
