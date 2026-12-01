@@ -132,3 +132,41 @@ struct ggml_sm70_step_prof_cuda {
         }
     }
 };
+
+// RAII scope for one backend graph compute call: enter on construction, split
+// the skinny prepass from the rest via after_prepass(), exit on destruction.
+// Keeping it here means ggml-cuda.cu holds two lines instead of thirty.
+struct ggml_sm70_step_prof_scope {
+    ggml_sm70_step_prof & sp;
+    bool on;
+    std::chrono::steady_clock::time_point t{};
+    int device;
+    cudaStream_t stream;
+
+    ggml_sm70_step_prof_scope(int device_, cudaStream_t stream_, int n_nodes)
+        : sp(ggml_sm70_step_prof::get()), on(sp.on), device(device_), stream(stream_) {
+        if (on) {
+            t = std::chrono::steady_clock::now();
+            ggml_sm70_step_prof_cuda::get().enter(device, stream, n_nodes);
+        }
+    }
+
+    // call once the skinny prepasses have been enqueued
+    void after_prepass() {
+        if (!on) {
+            return;
+        }
+        const auto now = std::chrono::steady_clock::now();
+        sp.cuda_pre_ms += std::chrono::duration<double, std::milli>(now - t).count();
+        t = now;
+    }
+
+    ~ggml_sm70_step_prof_scope() {
+        if (!on) {
+            return;
+        }
+        sp.cuda_rest_ms += std::chrono::duration<double, std::milli>(
+                std::chrono::steady_clock::now() - t).count();
+        ggml_sm70_step_prof_cuda::get().exit(device, stream);
+    }
+};
