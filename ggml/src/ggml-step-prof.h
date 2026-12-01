@@ -109,3 +109,22 @@ struct ggml_sm70_step_prof {
         ppre = cuda_pre_ms; prest = cuda_rest_ms;
     }
 };
+
+// Host wall of one ggml_backend_meta_graph_compute call (all subgraphs, all
+// devices). RAII so the backend keeps one line instead of thirteen.
+struct ggml_sm70_meta_prof_guard {
+    ggml_sm70_step_prof & p;
+    std::chrono::steady_clock::time_point t0;
+
+    ggml_sm70_meta_prof_guard()
+        : p(ggml_sm70_step_prof::get()), t0(std::chrono::steady_clock::now()) {}
+
+    ~ggml_sm70_meta_prof_guard() {
+        if (!p.on) {
+            return;
+        }
+        p.meta_wall_ms += std::chrono::duration<double, std::milli>(
+                std::chrono::steady_clock::now() - t0).count();
+        p.meta_exit();
+    }
+};
