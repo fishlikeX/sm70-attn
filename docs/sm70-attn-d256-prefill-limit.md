@@ -4,7 +4,7 @@ Status: measurement complete (2026-10-26), no kernel change landed. This file
 records the evidence behind that decision so the next attempt does not have to
 re-derive it.
 
-Harness: `verify/sm70_attn_micro.cu` (built by `D:\zcode-build\build_amicro.bat`).
+Harness: `verify/sm70_attn_micro.cu` (built by a local script that is not in the repo).
 It launches `sm70_d256_splitd_dense_kernel` alone with the production geometry —
 D=256, heads_q=24, heads_kv=4 (GQA 6), q_len=4096, kv_len=174080,
 kv_offset=kv_len-q_len, f16 K/V mirror, SplitKV3 — and times it with CUDA

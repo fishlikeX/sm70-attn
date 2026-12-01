@@ -12,8 +12,8 @@ Double-click `sm70gui.exe`, or:
 sm70gui.exe --gui-port 8199
 sm70gui.exe --no-browser            (serve only, no window: tests / background)
 sm70gui.exe --autostart             (load the saved model once, ignoring the switch)
-sm70gui.exe --server-exe D:\llama.cpp\build\bin\llama-server.exe
-sm70gui.exe --config D:\cfg\sm70gui.json
+sm70gui.exe --server-exe C:\path\to\llama.cpp\build\bin\llama-server.exe
+sm70gui.exe --config C:\path\to\sm70gui.json
 ```
 
 It opens its own window hosting `127.0.0.1:<gui-port>` (default 8199), proxies

@@ -22,7 +22,7 @@
 //   --check       small-shape numeric check vs a naive reference kernel
 //   --full        correctness: q4-direct vs staged-f16 must be bit-identical
 //
-// Build: D:\zcode-build\build_amicro.bat
+// Build: a local script, not in the repo
 // ============================================================================
 #include <cstdio>
 #include <cstdlib>

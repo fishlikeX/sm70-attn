@@ -2,7 +2,7 @@
 
 Windows 11 / 2×V100-SXM2-32GB（TCC + NVLink 6 链路）/ RTX 3080 (WDDM，不动)。
 
-## NVLink 互联（TCC 下 P2P 探针，D:\zcode-build\p2p_bw.cu）
+## NVLink 互联（TCC 下 P2P 探针，a local probe, not in the repo）
 
 - P2P 双向可用；单向 145.1/144.9 GB/s、双向聚合 289.6 GB/s（NVLink 2.0×6 理论 300，98%）
 - 小消息（4-64KiB cudaMemcpyAsync）~31 µs/条 —— 驱动提交开销，非链路延迟
@@ -53,7 +53,7 @@ prefill：TP2 492-509 tok/s（单卡 ~470）。
 
 ## 生产建议（当前）
 
-深上下文生产（34.99 tok/s 配方）：Windows TCC + `D:\models\Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf`
+深上下文生产（34.99 tok/s 配方）：Windows TCC + `Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf`
 + `-sm tensor -fit off -ctk q4_0 -ctv q4_0 --spec-type draft-mtp --spec-draft-n-max 3`
 + `LLAMA_SM70_D256_DECODE=1 LLAMA_SM70_D256_DEC_Q4=1`（模型本地盘；CUDA_VISIBLE_DEVICES=0,1）。
 

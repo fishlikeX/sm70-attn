@@ -97,5 +97,5 @@ p1_short_run.bat on|off   +   p1_short_driver.py on|off
 nospec_run.bat on
 ```
 
-Tools (Windows side, not in the repo): `D:\zcode-build\{mid_run.bat, mid_driver.py,
-nospec_run.bat, p1_short_run.bat, p1_short_driver.py, run_bitexact.bat}`.
+Tools: local scripts on the development machine, not in the repo (mid_run, mid_driver,
+nospec_run, p1_short_run, p1_short_driver, run_bitexact).
