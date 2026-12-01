@@ -18,3 +18,12 @@ bool sm70_should_fuse_mul_mat(const ggml_tensor * ffn_up,
                               const ggml_tensor * ffn_gate_bias  = nullptr,
                               const ggml_tensor * ffn_up_scale   = nullptr,
                               const ggml_tensor * ffn_gate_scale = nullptr);
+
+// Try to fuse the nodes starting at i; returns how many nodes to skip.
+//
+// This is our own copy rather than upstream's ggml_cuda_try_fuse in fusion.cu:
+// it adds match_mul_mat_multi, honours GGML_CUDA_DISABLE_FUSION, and keeps the
+// skinny predicates out of the fused paths.
+struct ggml_cgraph;
+struct ggml_backend_cuda_context;
+int sm70_try_fuse(ggml_backend_cuda_context * cuda_ctx, ggml_cgraph * cgraph, int i);
