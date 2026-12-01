@@ -4,6 +4,7 @@
 #include "llama-io.h"
 #include "llama-model.h"
 #include "llama-context.h"
+#include "sm70-kv-occ.h"
 
 #include <algorithm>
 #include <cassert>
@@ -1325,18 +1326,7 @@ uint32_t llama_kv_cache::get_n_kv(const slot_info & sinfo) const {
 
         result = std::max(std::min(cells.size(), std::max(n_pad, GGML_PAD(cells.used_max_p1(), n_pad))), result);
 
-        // Fragmentation probe (LLAMA_SM70_KV_OCC): n_kv follows used_max_p1, so
-        // holes left by finished or rolled-back sequences make every per-ubatch
-        // cost - the KQ mask upload above all - scale with the high-water mark
-        // instead of with the live data.
-        static const bool s_occ = getenv("LLAMA_SM70_KV_OCC") != nullptr;
-        if (s_occ) {
-            const uint32_t live = cells.get_used();
-            const uint32_t mp1  = cells.used_max_p1();
-            fprintf(stderr, "[kv-occ] size=%u live=%u max_p1=%u ratio=%.2f n_kv=%u\n",
-                    (unsigned) cells.size(), (unsigned) live, (unsigned) mp1,
-                    live ? (double) mp1 / (double) live : 0.0, (unsigned) result);
-        }
+        sm70_kv_occ_probe((uint32_t) cells.size(), cells.get_used(), cells.used_max_p1(), (uint32_t) result);
     }
 
     return result;
