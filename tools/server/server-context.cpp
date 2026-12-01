@@ -986,25 +986,25 @@ static bool slot_checkpoints_save_sidecar(const std::string & filepath, const se
     std::advance(it, checkpoints.size() - n_save);
     for (; it != checkpoints.end() && ok; ++it) {
         const auto & ckpt = *it;
-        const uint64_t size_tgt  = ckpt.data_tgt.size();
-        const uint64_t size_dft  = ckpt.data_dft.size();
-        const uint64_t size_spec = ckpt.data_spec.size();
-        const uint32_t crc_tgt   = slot_ckpt_crc32(ckpt.data_tgt.data(), ckpt.data_tgt.size());
-        const uint32_t crc_dft   = slot_ckpt_crc32(ckpt.data_dft.data(), ckpt.data_dft.size());
-        const uint32_t crc_spec  = slot_ckpt_crc32(ckpt.data_spec.data(), ckpt.data_spec.size());
+        const uint64_t size_tgt  = ckpt->data_tgt.size();
+        const uint64_t size_dft  = ckpt->data_dft.size();
+        const uint64_t size_spec = ckpt->data_spec.size();
+        const uint32_t crc_tgt   = slot_ckpt_crc32(ckpt->data_tgt.data(), ckpt->data_tgt.size());
+        const uint32_t crc_dft   = slot_ckpt_crc32(ckpt->data_dft.data(), ckpt->data_dft.size());
+        const uint32_t crc_spec  = slot_ckpt_crc32(ckpt->data_spec.data(), ckpt->data_spec.size());
 
-        ok = slot_ckpt_sidecar_write(file, &ckpt.n_tokens, sizeof(ckpt.n_tokens));
-        ok = ok && slot_ckpt_sidecar_write(file, &ckpt.pos_min,  sizeof(ckpt.pos_min));
-        ok = ok && slot_ckpt_sidecar_write(file, &ckpt.pos_max,  sizeof(ckpt.pos_max));
+        ok = slot_ckpt_sidecar_write(file, &ckpt->n_tokens, sizeof(ckpt->n_tokens));
+        ok = ok && slot_ckpt_sidecar_write(file, &ckpt->pos_min,  sizeof(ckpt->pos_min));
+        ok = ok && slot_ckpt_sidecar_write(file, &ckpt->pos_max,  sizeof(ckpt->pos_max));
         ok = ok && slot_ckpt_sidecar_write(file, &size_tgt,  sizeof(size_tgt));
         ok = ok && slot_ckpt_sidecar_write(file, &size_dft,  sizeof(size_dft));
         ok = ok && slot_ckpt_sidecar_write(file, &size_spec, sizeof(size_spec));
         ok = ok && slot_ckpt_sidecar_write(file, &crc_tgt,   sizeof(crc_tgt));
         ok = ok && slot_ckpt_sidecar_write(file, &crc_dft,   sizeof(crc_dft));
         ok = ok && slot_ckpt_sidecar_write(file, &crc_spec,  sizeof(crc_spec));
-        ok = ok && slot_ckpt_sidecar_write(file, ckpt.data_tgt.data(),  ckpt.data_tgt.size());
-        ok = ok && slot_ckpt_sidecar_write(file, ckpt.data_dft.data(),  ckpt.data_dft.size());
-        ok = ok && slot_ckpt_sidecar_write(file, ckpt.data_spec.data(), ckpt.data_spec.size());
+        ok = ok && slot_ckpt_sidecar_write(file, ckpt->data_tgt.data(),  ckpt->data_tgt.size());
+        ok = ok && slot_ckpt_sidecar_write(file, ckpt->data_dft.data(),  ckpt->data_dft.size());
+        ok = ok && slot_ckpt_sidecar_write(file, ckpt->data_spec.data(), ckpt->data_spec.size());
     }
 
     file.flush();
@@ -1024,7 +1024,7 @@ static bool slot_checkpoints_load_sidecar(
         const server_slot & slot,
         int32_t n_max,
         size_t n_ctx_checkpoints,
-        std::list<common_prompt_checkpoint> & out) {
+        std::list<std::shared_ptr<const common_prompt_checkpoint>> & out) {
     out.clear();
 
     if (n_max <= 0) {
@@ -1078,7 +1078,7 @@ static bool slot_checkpoints_load_sidecar(
     }
 
     const size_t n_prompt_tokens = slot.prompt.tokens.size();
-    std::list<common_prompt_checkpoint> kept;
+    std::list<std::shared_ptr<common_prompt_checkpoint>> kept;
 
     for (uint32_t i = 0; i < n_checkpoints; ++i) {
         int64_t  n_tokens = 0;
@@ -1124,23 +1124,23 @@ static bool slot_checkpoints_load_sidecar(
         }
 
         const bool keep = (i >= n_checkpoints - n_keep);
-        common_prompt_checkpoint ckpt;
+        auto ckpt = std::make_shared<common_prompt_checkpoint>();
         try {
             if (keep) {
-                ckpt.data_tgt.resize(size_tgt);
-                ok = read_raw(ckpt.data_tgt.data(), size_tgt);
+                ckpt->data_tgt.resize(size_tgt);
+                ok = read_raw(ckpt->data_tgt.data(), size_tgt);
             } else {
                 ok = file.seekg((std::streamoff) size_tgt, std::ios::cur) && file.good();
             }
             if (ok && keep) {
-                ckpt.data_dft.resize(size_dft);
-                ok = read_raw(ckpt.data_dft.data(), size_dft);
+                ckpt->data_dft.resize(size_dft);
+                ok = read_raw(ckpt->data_dft.data(), size_dft);
             } else if (ok) {
                 ok = file.seekg((std::streamoff) size_dft, std::ios::cur) && file.good();
             }
             if (ok && keep) {
-                ckpt.data_spec.resize(size_spec);
-                ok = read_raw(ckpt.data_spec.data(), size_spec);
+                ckpt->data_spec.resize(size_spec);
+                ok = read_raw(ckpt->data_spec.data(), size_spec);
             } else if (ok) {
                 ok = file.seekg((std::streamoff) size_spec, std::ios::cur) && file.good();
             }
@@ -1163,25 +1163,25 @@ static bool slot_checkpoints_load_sidecar(
                   && pos_min <= pos_max
                   && n_tokens <= (int64_t) n_prompt_tokens;
         if (valid) {
-            valid = slot_ckpt_crc32(ckpt.data_tgt.data(), ckpt.data_tgt.size()) == crc_tgt;
+            valid = slot_ckpt_crc32(ckpt->data_tgt.data(), ckpt->data_tgt.size()) == crc_tgt;
         }
         if (valid) {
             valid = (size_dft == 0)
                 ? (crc_dft == 0)
-                : (slot_ckpt_crc32(ckpt.data_dft.data(), ckpt.data_dft.size()) == crc_dft);
+                : (slot_ckpt_crc32(ckpt->data_dft.data(), ckpt->data_dft.size()) == crc_dft);
         }
         if (valid) {
             valid = (size_spec == 0)
                 ? (crc_spec == 0)
-                : (slot_ckpt_crc32(ckpt.data_spec.data(), ckpt.data_spec.size()) == crc_spec);
+                : (slot_ckpt_crc32(ckpt->data_spec.data(), ckpt->data_spec.size()) == crc_spec);
         }
         if (!valid) {
             SRV_WRN("skipping corrupt context checkpoint %u in sidecar: %s\n", i, sidecar.c_str());
             continue; // skip this entry, keep the rest
         }
 
-        ckpt.id_task = -1; // task ids are per-run, not meaningful after restore
-        kept.push_back(std::move(ckpt));
+        ckpt->id_task = -1; // task ids are per-run, not meaningful after restore
+        kept.push_back(ckpt);
     }
 
     // make sure the whole sidecar was consumed (no trailing garbage)
@@ -1191,7 +1191,7 @@ static bool slot_checkpoints_load_sidecar(
         return true;
     }
 
-    out = std::move(kept);
+    out.assign(kept.begin(), kept.end());
     SRV_INF("restored %zu context checkpoint(s) from %s\n", out.size(), sidecar.c_str());
     return true;
 }

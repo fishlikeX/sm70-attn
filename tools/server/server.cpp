@@ -143,7 +143,7 @@ static bool server_prepare_params(common_params & params, server_role_type role_
     // to a mask-driven path; decode stays on the stock path.
     // A value the user set himself wins, so LLAMA_SM70_D256_MULTI_SEQ=0 keeps the
     // whole process on stock.
-    if (!is_router_server && params.kv_unified && params.n_parallel > 1) {
+    if (role_type != SERVER_ROLE_ROUTER && params.kv_unified && params.n_parallel > 1) {
         const std::string multi_seq = common_get_env("LLAMA_SM70_D256_MULTI_SEQ");
         if (multi_seq.empty()) {
             common_set_env("LLAMA_SM70_D256_MULTI_SEQ", "1");
