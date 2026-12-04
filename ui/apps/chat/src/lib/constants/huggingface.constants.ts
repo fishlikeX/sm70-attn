@@ -5,10 +5,7 @@
  * Reference: https://huggingface.co/docs/huggingface_hub/package_reference/hf_api
  */
 
-<<<<<<< HEAD
-=======
 import { HF_BASE_URL } from '@ggml-org/llama-huggingface';
->>>>>>> upstream/master
 import { GIGABYTE, KILOBYTE, MEGABYTE } from '@ggml-org/llama-ui/models';
 export {
 	BYTE_LABEL,

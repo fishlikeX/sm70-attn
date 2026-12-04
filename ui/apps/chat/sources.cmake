@@ -3,12 +3,6 @@
 set(UI_SOURCE_GLOBS
     src/*
     static/*
-<<<<<<< HEAD
-    # Llama UI, which the app compiles from source
-    ../../lib/ui/src/lib/*
-    # Llama Voice, also compiled from source
-    ../../lib/voice/src/*
-=======
     # Llama UI and the harness, which the app compiles from source
     ../../lib/ui/src/lib/*
     # Llama Voice, also compiled from source
@@ -16,7 +10,6 @@ set(UI_SOURCE_GLOBS
     ../../lib/harness/src/*
     # and Llama Hugging Face
     ../../lib/huggingface/src/*
->>>>>>> upstream/master
 )
 
 set(UI_SOURCE_FILES

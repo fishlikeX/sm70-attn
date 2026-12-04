@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-export const APP_NAME = import.meta.env?.VITE_PUBLIC_APP_NAME || 'llama-ui';
-=======
 export const APP_NAME = import.meta.env?.VITE_PUBLIC_APP_NAME || 'Llama Chat';
 
 /**
@@ -19,4 +16,3 @@ export const AGENTIC_ENABLED = import.meta.env?.VITE_PUBLIC_AGENTIC !== 'false';
  * without (see vite.config.ts).
  */
 export const HUGGING_FACE_ENABLED = import.meta.env?.VITE_PUBLIC_HUGGING_FACE === 'true';
->>>>>>> upstream/master

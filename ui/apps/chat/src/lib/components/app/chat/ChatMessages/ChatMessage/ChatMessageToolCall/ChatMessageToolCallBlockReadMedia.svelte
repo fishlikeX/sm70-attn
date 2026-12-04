@@ -1,10 +1,7 @@
 <script lang="ts">
 	import { parseReadMediaMeta } from './parsers/read-media';
 	import ToolCallBlock from './ToolCallBlock.svelte';
-<<<<<<< HEAD
-=======
 	import ToolCallTitle from './ToolCallTitle.svelte';
->>>>>>> upstream/master
 	import { ATTACHMENT_SAVED_REGEX } from '#lib/constants/agentic.constants.ts';
 	import { AttachmentType, MimeTypeAudio } from '#lib/enums/index.ts';
 	import type {

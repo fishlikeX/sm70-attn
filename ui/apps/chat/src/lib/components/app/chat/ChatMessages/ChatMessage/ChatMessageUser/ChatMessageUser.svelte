@@ -6,10 +6,7 @@
 		ChatMessageStatistics,
 		ChatMessageUserBubble
 	} from '#lib/components/app/chat/index.ts';
-<<<<<<< HEAD
-=======
 	import { SETTINGS_KEYS } from '#lib/constants/index.ts';
->>>>>>> upstream/master
 	import { getChatMessageEditContext } from '#lib/contexts/index.ts';
 	import { ChatMessageStatisticsMode, MessageRole } from '#lib/enums/index.ts';
 	import { useProcessingState } from '#lib/hooks/use-processing-state.svelte.ts';
@@ -130,11 +127,7 @@
 		{/if}
 
 		{#if message.timestamp}
-<<<<<<< HEAD
-			<div class="max-w-4/5">
-=======
 			<div class={['max-w-4/5', !isLastUserMessage && 'message-meta']}>
->>>>>>> upstream/master
 				<ChatMessageActionIcons actionsPosition="right" justify="end" />
 			</div>
 		{/if}

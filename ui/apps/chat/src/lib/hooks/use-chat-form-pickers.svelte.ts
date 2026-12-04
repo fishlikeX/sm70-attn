@@ -1,13 +1,6 @@
-<<<<<<< HEAD
-import { PROMPT_TRIGGER_PREFIX } from '#lib/constants/index.ts';
-import { ChatFormCommandAction, KeyboardKey } from '#lib/enums/index.ts';
-import type { ChatFormCommand } from '#lib/types/index.ts';
-import { getChatCommands } from '#lib/utils/index.ts';
-=======
 import { CWD_COMMAND_NAME } from '#lib/constants/index.ts';
 import { ChatFormCommandAction, KeyboardKey } from '#lib/enums/index.ts';
 import type { ChatFormCommand } from '#lib/types/index.ts';
->>>>>>> upstream/master
 import {
 	abbreviateHome,
 	type CommandDismissSnapshot,
@@ -36,14 +29,11 @@ export interface UseChatFormPickersOptions {
 	focusInput: () => void;
 	/** Whether typing `/` or `@` opens a picker at all. */
 	opensOnInput: () => boolean;
-<<<<<<< HEAD
-=======
 	/**
 	 * Whether the working directory is typed in the chat input, after a `/cwd` command
 	 * wherever it is in the message, instead of in the picker's own search field.
 	 */
 	editsCwdInline: () => boolean;
->>>>>>> upstream/master
 	/** Gates `/model`. */
 	getShowModelSelector: () => boolean;
 	/** Gates `/prompt`. */
@@ -54,13 +44,10 @@ export interface UseChatFormPickersOptions {
 	canCompact: () => boolean;
 	/** Runs `/compact`. */
 	onCompact: () => void;
-<<<<<<< HEAD
-=======
 	/** Gates `/system-message`. */
 	canEditSystemMessage: () => boolean;
 	/** Runs `/system-message`: the form turns into the system message editor. */
 	onSystemMessage: () => void;
->>>>>>> upstream/master
 	getCwd: () => string | null;
 	/** Mention search fallback scope. */
 	getServerHome: () => string | null;
@@ -102,10 +89,7 @@ export function useChatFormPickers(opts: UseChatFormPickersOptions) {
 	const availableCommands = $derived(
 		getChatCommands({
 			canCompact: opts.canCompact,
-<<<<<<< HEAD
-=======
 			canEditSystemMessage: opts.canEditSystemMessage,
->>>>>>> upstream/master
 			hasCwdTools: opts.hasCwdTools,
 			hasPrompts: opts.hasPrompts,
 			showModelSelector: opts.getShowModelSelector()
@@ -163,11 +147,6 @@ export function useChatFormPickers(opts: UseChatFormPickersOptions) {
 
 		switch (command.action) {
 			case ChatFormCommandAction.COMPACT:
-<<<<<<< HEAD
-				isWorkingDirectoryPickerOpen = false;
-				opts.setValue('');
-=======
->>>>>>> upstream/master
 				opts.onCompact();
 
 				break;
@@ -203,12 +182,6 @@ export function useChatFormPickers(opts: UseChatFormPickersOptions) {
 
 	function handleInput() {
 		if (!opts.opensOnInput()) return;
-<<<<<<< HEAD
-
-		const value = opts.getValue();
-		const cursor = opts.getCaretOffset() ?? value.length;
-=======
->>>>>>> upstream/master
 
 		const value = opts.getValue();
 		const cursor = caretOf(value);

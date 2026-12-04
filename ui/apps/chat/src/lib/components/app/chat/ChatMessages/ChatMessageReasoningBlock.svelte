@@ -1,8 +1,4 @@
 <script lang="ts">
-<<<<<<< HEAD
-	import { Lightbulb } from '@lucide/svelte';
-=======
->>>>>>> upstream/master
 	import { CollapsibleContentBlock, MarkdownContent } from '#lib/components/app/index.ts';
 	import { REASONING_SCROLL_AT_BOTTOM_THRESHOLD_PX } from '#lib/constants/index.ts';
 	import { AgenticSectionType } from '#lib/enums/index.ts';
@@ -128,11 +124,6 @@
 
 <CollapsibleContentBlock
 	class="my-2"
-<<<<<<< HEAD
-	icon={Lightbulb}
-	iconClass="size-icon-sm"
-=======
->>>>>>> upstream/master
 	{onToggle}
 	{open}
 	pinnedChevron

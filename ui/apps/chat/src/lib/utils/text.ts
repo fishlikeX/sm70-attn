@@ -1,7 +1,4 @@
-<<<<<<< HEAD
-=======
 import { stripMentionLinks } from './mention-badge';
->>>>>>> upstream/master
 import { NEWLINE } from '#lib/constants/index.ts';
 
 /**

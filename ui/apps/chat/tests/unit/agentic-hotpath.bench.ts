@@ -6,10 +6,7 @@
 //
 // Run: npx vitest bench --project=unit tests/unit/agentic-hotpath.bench.ts
 
-<<<<<<< HEAD
-=======
 import { parsePartialJsonArgs } from '@ggml-org/llama-harness';
->>>>>>> upstream/master
 import { classifyToolResult, parseToolResultWithMedia } from '#lib/utils/agentic.ts';
 import {
 	detectIncompleteCodeBlock,
@@ -18,10 +15,6 @@ import {
 } from '#lib/utils/code.ts';
 import { computeLineDiff } from '#lib/utils/compute-line-diff.ts';
 import { preprocessLaTeX } from '#lib/utils/latex-protection.ts';
-<<<<<<< HEAD
-import { parsePartialJsonArgs } from '#lib/utils/parse-partial-json-args.ts';
-=======
->>>>>>> upstream/master
 import { extractSearchQuery, extractSearchResults } from '#lib/utils/search-results.ts';
 import { all as lowlightAll } from 'lowlight';
 import rehypeHighlight from 'rehype-highlight';

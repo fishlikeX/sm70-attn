@@ -1,9 +1,6 @@
 <script lang="ts">
 	import '../app.css';
 	import * as Tooltip from '@ggml-org/llama-ui/ui/tooltip';
-<<<<<<< HEAD
-	import { GlassKey, MenuIcon, SidebarNavigation } from '#lib/components/app/index.ts';
-=======
 	import {
 		DialogConfirmation,
 		DialogConversationSelection,
@@ -15,7 +12,6 @@
 		MenuIcon,
 		SidebarNavigation
 	} from '#lib/components/app/index.ts';
->>>>>>> upstream/master
 	import { PwaMetaTags, PwaRefreshAlert } from '#lib/components/pwa/index.ts';
 	import {
 		BOX_BORDER,
@@ -29,18 +25,12 @@
 		SETTINGS_KEYS,
 		TOOLTIP_DELAY_DURATION
 	} from '#lib/constants/index.ts';
-<<<<<<< HEAD
-=======
 	import { useDropImport } from '#lib/hooks/use-drop-import.svelte.ts';
->>>>>>> upstream/master
 	import { useKeyboardShortcuts } from '#lib/hooks/use-keyboard-shortcuts.svelte.ts';
 	import { usePwa } from '#lib/hooks/use-pwa.svelte.ts';
 	import { useSidebarReveal } from '#lib/hooks/use-sidebar-reveal.svelte.ts';
 	import { RouterService } from '#lib/services/router.service.ts';
-<<<<<<< HEAD
-=======
 	import { startHuggingFace } from '#lib/stores/huggingface.svelte.ts';
->>>>>>> upstream/master
 	import {
 		chatStore,
 		conversationsStore,
@@ -54,21 +44,12 @@
 		versionStore
 	} from '#lib/stores/index.ts';
 	import { initStores } from '#lib/stores/init.ts';
-<<<<<<< HEAD
-	import { withBase } from '#lib/utils/base-path.ts';
-	import { applySurfaceTheme, hapticTap } from '#lib/utils/index.ts';
-	import { browser } from '$app/env';
-	import { afterNavigate, goto } from '$app/navigation';
-	import { page } from '$app/state';
-	import { ModeWatcher } from 'mode-watcher';
-=======
 	import { hapticTap } from '#lib/utils/index.ts';
 	import { serverUrl } from '#lib/utils/server-config.ts';
 	import { browser } from '$app/env';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { mode, ModeWatcher } from 'mode-watcher';
->>>>>>> upstream/master
 	import { untrack } from 'svelte';
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
@@ -84,14 +65,6 @@
 
 	let chatSidebar: { editActiveConversation?: () => void } | undefined = $state();
 
-<<<<<<< HEAD
-	// the light surface theme (Paper or Matte) follows the saved setting
-	$effect(() => {
-		applySurfaceTheme(settingsStore.config[SETTINGS_KEYS.SURFACE_THEME]);
-	});
-
-=======
->>>>>>> upstream/master
 	let showBuildVersion = $derived(
 		settingsStore.config[SETTINGS_KEYS.SHOW_BUILD_VERSION] as boolean
 	);
@@ -191,12 +164,9 @@
 		uiStore.rememberModelsReturnRoute();
 	});
 
-<<<<<<< HEAD
-=======
 	// Global drag-and-drop import (works on any route)
 	const dropImport = useDropImport();
 
->>>>>>> upstream/master
 	// Global keyboard shortcuts
 	const { handleKeydown } = useKeyboardShortcuts({
 		editActiveConversation: () => chatSidebar?.editActiveConversation?.(),
@@ -229,11 +199,7 @@
 					[HEADERS.AUTHORIZATION]: `${HEADERS.BEARER}${apiKey.trim()}`
 				};
 
-<<<<<<< HEAD
-				fetch(withBase('/props'), { headers })
-=======
 				fetch(serverUrl('/props'), { headers })
->>>>>>> upstream/master
 					.then((response) => {
 						if (response.status === 401 || response.status === 403) {
 							window.location.reload();
@@ -248,12 +214,9 @@
 
 	onMount(() => {
 		updateFavicon();
-<<<<<<< HEAD
-=======
 
 		startHuggingFace();
 
->>>>>>> upstream/master
 		// snapshot of every backend running stream on first load, populates the sidebar spinners
 		// so the user sees each conv that has a live inference, even ones not opened yet
 		void chatStore.syncRemoteRunningStreams();
@@ -335,11 +298,7 @@
 
 	// Background MCP server health checks on app load.
 	// Health-check every configured server with a URL - including disabled ones -
-<<<<<<< HEAD
-	// so the /mcp-servers page can display health metadata for servers that are
-=======
 	// so the MCP servers dialog can display health metadata for servers that are
->>>>>>> upstream/master
 	// currently turned off. Disabled servers never get promoted to active
 	// connections (see runHealthCheck), so their tools/prompts/resources stay
 	// out of the chat-side stores.
@@ -349,8 +308,6 @@
 	$effect(() => {
 		if (!browser) return;
 
-<<<<<<< HEAD
-=======
 		// Enable MCP off: no server is checked or connected, open connections close
 		if (!mcpStore.isFeatureEnabled) {
 			untrack(() => void mcpStore.shutdown());
@@ -358,7 +315,6 @@
 			return;
 		}
 
->>>>>>> upstream/master
 		const mcpServers = mcpStore.getServers();
 		const serversWithUrls = mcpServers.filter((s) => s.url.trim());
 
@@ -387,9 +343,6 @@
 </svelte:head>
 
 <svelte:window bind:innerHeight bind:innerWidth onkeydown={handleKeydown} />
-<<<<<<< HEAD
-<svelte:document onvisibilitychange={handleVisibilityChange} />
-=======
 <svelte:document
 	ondragenter={dropImport.dragHandlers.dragenter}
 	ondragleave={dropImport.dragHandlers.dragleave}
@@ -397,7 +350,6 @@
 	ondrop={dropImport.dragHandlers.drop}
 	onvisibilitychange={handleVisibilityChange}
 />
->>>>>>> upstream/master
 
 <Tooltip.Provider delayDuration={TOOLTIP_DELAY_DURATION}>
 	<!-- clip, not hide: the page slid aside for the phone sidebar must not widen the document,
@@ -519,9 +471,6 @@
 
 	<ModeWatcher />
 
-<<<<<<< HEAD
-	<Toaster closeButton richColors />
-=======
 	<Toaster closeButton richColors theme={mode.current} />
 
 	{#if dropImport.isDragOver}
@@ -572,7 +521,6 @@
 		onClose={dropImport.cancelBulk}
 		onOpen={dropImport.openConversation}
 	/>
->>>>>>> upstream/master
 
 	<!-- a debug tool, kept with the tests and loaded on demand, so it stays out of the production bundle -->
 	{#if import.meta.env.DEV && import.meta.env.VITE_DEBUG}

@@ -6,10 +6,6 @@
 	import { MAX_HEIGHT_CODE_BLOCK } from '#lib/constants/index.ts';
 	import { FileTypeText } from '#lib/enums/index.ts';
 	import type { AgenticSection } from '#lib/types/index.ts';
-<<<<<<< HEAD
-	import { getToolUi } from '#lib/utils/index.ts';
-=======
->>>>>>> upstream/master
 
 	interface Props {
 		section: AgenticSection;

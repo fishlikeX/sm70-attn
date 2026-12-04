@@ -9,10 +9,7 @@
 		ChatMessageActionIconsBranchingControls,
 		DialogConfirmation
 	} from '#lib/components/app/index.ts';
-<<<<<<< HEAD
-=======
 	import { SHARE_ACTION } from '#lib/constants/index.ts';
->>>>>>> upstream/master
 	import { getChatMessageActionsContext, getChatMessageEditContext } from '#lib/contexts/index.ts';
 	import { conversationsStore } from '#lib/stores/index.ts';
 	import { untrack } from 'svelte';
@@ -99,8 +96,6 @@
 					onclick={() => messageActions.setShowForkDialog(true)}
 					tooltip="Fork conversation"
 				/>
-<<<<<<< HEAD
-=======
 			{/if}
 
 			{#if messageActions.share}
@@ -109,7 +104,6 @@
 					onclick={messageActions.share}
 					tooltip={SHARE_ACTION.label}
 				/>
->>>>>>> upstream/master
 			{/if}
 
 			<ActionIcon icon={Trash2} onclick={messageActions.requestDelete} tooltip="Delete" />

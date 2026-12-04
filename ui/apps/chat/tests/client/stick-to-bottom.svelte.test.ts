@@ -1,12 +1,8 @@
 // Guards the follow rules of StickToBottom: right after a press, growth of the
 // content stays put (the reader expanded something), while growth of an element
 // passed to followSizeOf - the chat form expanding on the reader's click - is
-<<<<<<< HEAD
-// still followed, so the latest message stays in view above it.
-=======
 // still followed, so the latest message stays in view above it. A send glides to
 // the bottom: eased, never jumping, and handed back the moment the reader scrolls.
->>>>>>> upstream/master
 
 import { createStickToBottom } from '#lib/hooks/use-stick-to-bottom.svelte.ts';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -52,8 +48,6 @@ async function resizeObserved() {
 	await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 }
 
-<<<<<<< HEAD
-=======
 function frame() {
 	return new Promise((resolve) => requestAnimationFrame(resolve));
 }
@@ -74,7 +68,6 @@ async function settled(container: HTMLElement) {
 	}
 }
 
->>>>>>> upstream/master
 function distanceFromBottom(el: HTMLElement) {
 	return el.scrollHeight - el.clientHeight - el.scrollTop;
 }
@@ -114,8 +107,6 @@ describe('StickToBottom', () => {
 
 		expect(container.scrollTop).toBe(0);
 	});
-<<<<<<< HEAD
-=======
 
 	it('glides to the new bottom after a send instead of jumping there', async () => {
 		const { container, content, stick } = setup();
@@ -195,5 +186,4 @@ describe('StickToBottom', () => {
 
 		expect(distanceFromBottom(container)).toBeLessThanOrEqual(1);
 	});
->>>>>>> upstream/master
 });

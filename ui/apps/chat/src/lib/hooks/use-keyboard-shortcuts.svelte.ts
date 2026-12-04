@@ -1,12 +1,6 @@
-<<<<<<< HEAD
-import { NEW_CHAT_TAB_ID } from '#lib/constants/index.ts';
-import { KeyboardKey } from '#lib/enums/index.ts';
-import { conversationsStore, settingsStore, tabsStore } from '#lib/stores/index.ts';
-=======
 import { KeyboardKey } from '#lib/enums/index.ts';
 import { conversationsStore, deviceStore, settingsStore, tabsStore } from '#lib/stores/index.ts';
 import { resolveTabTarget, resolveWindowCloseTab } from '#lib/utils/index.ts';
->>>>>>> upstream/master
 import { page } from '$app/state';
 
 interface KeyboardShortcutsCallbacks {
@@ -83,8 +77,6 @@ export function useKeyboardShortcuts(callbacks: KeyboardShortcutsCallbacks) {
 
 			if (activeId) {
 				void tabsStore.close(activeId, true);
-<<<<<<< HEAD
-=======
 			}
 		}
 
@@ -105,7 +97,6 @@ export function useKeyboardShortcuts(callbacks: KeyboardShortcutsCallbacks) {
 			if (tabId) {
 				event.preventDefault();
 				void tabsStore.close(tabId, true);
->>>>>>> upstream/master
 			}
 		}
 

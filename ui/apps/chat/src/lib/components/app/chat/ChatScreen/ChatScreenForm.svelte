@@ -1,15 +1,9 @@
 <script lang="ts">
 	import { ChatForm } from '#lib/components/app/index.ts';
-<<<<<<< HEAD
-	import { SETTINGS_KEYS } from '#lib/constants/index.ts';
-	import { useDraftMessages } from '#lib/hooks/use-draft-messages.svelte.ts';
-	import { deviceStore, settingsStore } from '#lib/stores/index.ts';
-=======
 	import { SETTINGS_KEYS, SYSTEM_MESSAGE_PLACEHOLDER } from '#lib/constants/index.ts';
 	import { MessageRole } from '#lib/enums/index.ts';
 	import { useDraftMessages } from '#lib/hooks/use-draft-messages.svelte.ts';
 	import { chatStore, conversationsStore, deviceStore, settingsStore } from '#lib/stores/index.ts';
->>>>>>> upstream/master
 	import { hapticTap, shouldTypeToFocus } from '#lib/utils/index.ts';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
@@ -69,13 +63,6 @@
 	let hasLoadingAttachments = $derived(uploadedFiles.some((f) => f.isLoading));
 	let message = $state('');
 	let previousIsLoading = $derived(isLoading);
-<<<<<<< HEAD
-
-	const { clearDraft } = useDraftMessages({
-		getChatId: () => chatId,
-		getFiles: () => uploadedFiles,
-		getMessage: () => message,
-=======
 
 	let isSystemMode = $state(false);
 	let stashedDraft = $state<{ files: ChatUploadedFile[]; message: string } | null>(null);
@@ -84,7 +71,6 @@
 		getChatId: () => chatId,
 		getFiles: () => (isSystemMode ? (stashedDraft?.files ?? []) : uploadedFiles),
 		getMessage: () => (isSystemMode ? (stashedDraft?.message ?? '') : message),
->>>>>>> upstream/master
 		setFiles: (f) => (uploadedFiles = f),
 		setMessage: (m) => (message = m)
 	});
@@ -188,15 +174,12 @@
 	// Typing while nothing takes text starts the message: focused during keydown, the
 	// character the key types lands in the form
 	function handleWindowKeydown(event: KeyboardEvent) {
-<<<<<<< HEAD
-=======
 		if (isSystemMode && event.key === 'Escape') {
 			exitSystemMode(true);
 
 			return;
 		}
 
->>>>>>> upstream/master
 		if (disabled || deviceStore.isMobile || !shouldTypeToFocus(event)) return;
 
 		chatFormRef?.focus();
@@ -239,12 +222,8 @@
 		onSubmit={handleSubmit}
 		onSystemPromptClick={handleSystemPromptClick}
 		onUploadedFileRemove={handleUploadedFileRemove}
-<<<<<<< HEAD
-		singleRow={settingsStore.config[SETTINGS_KEYS.SINGLE_ROW_CHAT_FORM] !== false}
-=======
 		placeholder={isSystemMode ? 'System message...' : undefined}
 		singleRow={settingsStore.config[SETTINGS_KEYS.SINGLE_ROW_CHAT_FORM] !== false}
 		systemMode={isSystemMode}
->>>>>>> upstream/master
 	/>
 </div>

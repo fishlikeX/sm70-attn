@@ -7,10 +7,7 @@
  * the chat flows.
  */
 
-<<<<<<< HEAD
-=======
 import { AGENTIC_ENABLED } from '#lib/constants/app.constants.ts';
->>>>>>> upstream/master
 import {
 	buildBrowserInfoToolDefinition,
 	buildGetDatetimeToolDefinition,
@@ -31,10 +28,7 @@ import {
 	ToolSource
 } from '#lib/enums/index.ts';
 import { ToolsService } from '#lib/services/tools.service.ts';
-<<<<<<< HEAD
-=======
 import { agenticMode } from '#lib/stores/agentic-mode.svelte.ts';
->>>>>>> upstream/master
 // direct imports between stores, not via the barrel, to avoid circular deps
 import { mcpStore } from '#lib/stores/mcp/index.svelte.ts';
 import { modelsStore } from '#lib/stores/models/index.svelte.ts';

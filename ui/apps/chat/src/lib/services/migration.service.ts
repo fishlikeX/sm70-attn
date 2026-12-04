@@ -867,8 +867,6 @@ const searchChatsDefaultDisabledMigration: Migration = {
 		}
 	}
 };
-<<<<<<< HEAD
-=======
 const IN_PROGRESS_COLLAPSED_MIGRATION_ID = 'in-progress-collapsed-default-v1';
 /**
  * Thoughts and tool calls now stay collapsed while a reply generates. The
@@ -903,7 +901,6 @@ const inProgressCollapsedMigration: Migration = {
 		localStorage.setItem(CONFIG_LOCALSTORAGE_KEY, JSON.stringify(config));
 	}
 };
->>>>>>> upstream/master
 const migrations: Migration[] = [
 	localStorageMigration,
 	idxdbMigration,
@@ -916,12 +913,8 @@ const migrations: Migration[] = [
 	renderKeysMigration,
 	modelOrgNameKeyMigration,
 	mcpServerOverridesToToolPolicyMigration,
-<<<<<<< HEAD
-	searchChatsDefaultDisabledMigration
-=======
 	searchChatsDefaultDisabledMigration,
 	inProgressCollapsedMigration
->>>>>>> upstream/master
 ];
 
 export const MigrationService = {

@@ -76,7 +76,4 @@ export * from './get-datetime';
 export * from './browser-info';
 export * from './search-chats';
 export * from './voice.constants';
-<<<<<<< HEAD
-=======
 export * from './sheet.constants';
->>>>>>> upstream/master

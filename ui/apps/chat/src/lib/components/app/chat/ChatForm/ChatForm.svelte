@@ -13,17 +13,6 @@
 		ChatFormInputFileInputInvisible,
 		ChatFormMcpResourcesList,
 		ChatFormPickers,
-<<<<<<< HEAD
-		DialogMcpResourcesBrowser
-	} from '#lib/components/app/index.ts';
-	import {
-		CHAT_FORM_SINGLE_ROW_MAX_TEXT_PX,
-		CLIPBOARD_CONTENT_QUOTE_PREFIX,
-		ICON_CLASS_DEFAULT,
-		INITIAL_FILE_SIZE,
-		PROMPT_CONTENT_SEPARATOR,
-		SETTING_CONFIG_DEFAULT,
-=======
 		ChatFormSystemMessageAttachment,
 		ChatFormSystemMessageChip,
 		DialogMcpResourcesBrowser
@@ -37,17 +26,13 @@
 		PROMPT_CONTENT_SEPARATOR,
 		SETTING_CONFIG_DEFAULT,
 		SYSTEM_MESSAGE_PLACEHOLDER,
->>>>>>> upstream/master
 		VOICE_EDITOR_SELECTOR
 	} from '#lib/constants/index.ts';
 	import {
 		ContentPartType,
 		FileExtensionText,
 		KeyboardKey,
-<<<<<<< HEAD
-=======
 		MessageRole,
->>>>>>> upstream/master
 		MimeTypeText,
 		SpecialFileType,
 		ToolSource
@@ -79,10 +64,6 @@
 	} from '#lib/types/index.ts';
 	import {
 		buildMentionInsertion,
-<<<<<<< HEAD
-		findCommandToken,
-=======
->>>>>>> upstream/master
 		findMentionToken,
 		getConversationModel,
 		isIMEComposing,
@@ -110,11 +91,8 @@
 		placeholder?: string;
 		showAddButton?: boolean;
 		showModelSelector?: boolean;
-<<<<<<< HEAD
-=======
 		/** Writing the system message: the form takes the system message's dashed, muted look. */
 		systemMode?: boolean;
->>>>>>> upstream/master
 
 		// Event Handlers
 		onAttachmentRemove?: (index: number) => void;
@@ -148,10 +126,7 @@
 		showAddButton = true,
 		showModelSelector = true,
 		singleRow = false,
-<<<<<<< HEAD
-=======
 		systemMode = false,
->>>>>>> upstream/master
 		uploadedFiles = $bindable([]),
 		value = $bindable(''),
 		voiceRecorder
@@ -164,10 +139,7 @@
 	let pickersRef: { handleKeydown: (event: KeyboardEvent) => boolean } | undefined =
 		$state(undefined);
 	let inputRef: ChatFormInput | undefined = $state(undefined);
-<<<<<<< HEAD
-=======
 	let workingDirectoryRef: ChatFormCurrentWorkingDirectory | undefined = $state(undefined);
->>>>>>> upstream/master
 
 	// Voice input
 	const recorder: VoiceRecorderLike = untrack(() => voiceRecorder) ?? new VoiceRecorder();
@@ -176,13 +148,8 @@
 	/** Why the last start failed (denied, no microphone, busy); the next tap tries again. */
 	let micError = $state<string | null>(null);
 
-<<<<<<< HEAD
-	// Invisible anchor the pickers' popovers float above: the form's top edge, or in the
-	// expanded editor the line being written
-=======
 	// Invisible anchor the pickers' popovers float above: the line being written, or on a
 	// phone the form's top edge
->>>>>>> upstream/master
 	let pickerAnchor: HTMLDivElement | null = $state(null);
 	let pickerAnchorBox = $state({ height: 1, top: 0 });
 
@@ -190,8 +157,6 @@
 		conversationsStore.activeConversation?.cwd ?? conversationsStore.preferences.pendingCwd
 	);
 
-<<<<<<< HEAD
-=======
 	let systemMessage = $derived(
 		conversationsStore.activeMessages.find((m) => m.role === MessageRole.SYSTEM)
 	);
@@ -211,7 +176,6 @@
 
 	// a system message is the same whichever model answers: its editor offers no selector
 	let isModelSelectorShown = $derived(showModelSelector && !systemMode);
->>>>>>> upstream/master
 	let showWorkingDirectory = $derived(conversationsStore.preferences.hasEnabledCwdTools());
 	// On a desktop the chip under the form shows a directory once one is set, and the + menu
 	// sets one until then. A phone has no chip: a chat shows it in its header (see
@@ -223,23 +187,16 @@
 
 	const pickers = useChatFormPickers({
 		canCompact: () => chatStore.canCompact(conversationsStore.activeMessages),
-<<<<<<< HEAD
-=======
 		canEditSystemMessage: () => !!onSystemPromptClick && !systemMode,
 		// a phone picks in a drawer with its own search field, and a touch screen opens no
 		// typed pickers (see opensOnInput)
 		editsCwdInline: () => !deviceStore.isMobile && !deviceStore.isTouch,
->>>>>>> upstream/master
 		focusInput: refocusInput,
 		getCaretOffset: () => inputRef?.getCaretOffset(),
 		getCwd: () => cwd,
 		getPickersRef: () => pickersRef,
 		getServerHome: () => toolsStore.serverHome ?? null,
-<<<<<<< HEAD
-		getShowModelSelector: () => showModelSelector,
-=======
 		getShowModelSelector: () => isModelSelectorShown,
->>>>>>> upstream/master
 		getValue: () => value,
 		hasCwdTools: () => conversationsStore.preferences.hasEnabledCwdTools(),
 		// policy-aware, same rule as the agentic flow: MCP category on and at
@@ -247,35 +204,24 @@
 		hasPrompts: () => {
 			const prefs = conversationsStore.preferences;
 
-<<<<<<< HEAD
-			if (!prefs.isCategoryEnabled(ToolSource.MCP)) return false;
-=======
 			if (!mcpStore.isFeatureEnabled || !prefs.isCategoryEnabled(ToolSource.MCP)) return false;
->>>>>>> upstream/master
 
 			return mcpStore
 				.getServers()
 				.some((s) => s.enabled && prefs.isServerToolsEnabled(s.id) && s.url.trim());
 		},
 		onCompact: () => chatStore.compactConversation(),
-<<<<<<< HEAD
-=======
 		onSystemMessage: () => onSystemPromptClick?.({ files: uploadedFiles, message: value }),
->>>>>>> upstream/master
 		openModelSelector: () => chatFormActionsRef?.openModelSelector(),
 		// TODO: no typed pickers with an on-screen keyboard for now: each mobile browser moves
 		// the page its own way as it opens, so a list by the form can not stay clear of the
 		// text. A drawer with its own search field (as the directory picker is) could.
 		opensOnInput: () => !deviceStore.isTouch,
-<<<<<<< HEAD
-		setCaretOffset: (offset) => inputRef?.setCaretOffset(offset),
-=======
 		setCaretOffset: (offset) => {
 			inputRef?.setCaretOffset(offset);
 			// the caret moved without typing, e.g. onto the `/cwd` line the + menu just added
 			measurePickerAnchor();
 		},
->>>>>>> upstream/master
 		setValue: (v) => {
 			value = v;
 			onValueChange?.(v);
@@ -302,20 +248,9 @@
 	});
 
 	async function handleWorkingDirectoryChange(newDir: string | null) {
-<<<<<<< HEAD
-		// Committing a directory consumes the `/cwd` token; the chip's
-		// clear-X path has no token to consume.
-		const token = findCommandToken(value);
-
-		if (token && token.name === 'cwd') {
-			value = '';
-			onValueChange?.('');
-		}
-=======
 		// Committing a directory consumes the `/cwd` line and keeps the message below it; the
 		// chip's clear-X path has no line to consume.
 		pickers.consumeCwdCommand();
->>>>>>> upstream/master
 
 		await conversationsStore.preferences.setCwd(newDir);
 
@@ -385,20 +320,14 @@
 	// wrapped, as the wider row of its own would fit it again and flip it straight back
 	let textHeight = $state<number | null>(null);
 	let wrappedAtLength = Infinity;
-<<<<<<< HEAD
-=======
 	let lastLength = 0;
->>>>>>> upstream/master
 	let canBeSingleRow = $derived(
 		singleRow &&
 			!deviceStore.isMobile &&
 			!isExpanded &&
 			!voice.isActive &&
 			!hasAttachments &&
-<<<<<<< HEAD
-=======
 			!systemMessageAttachment &&
->>>>>>> upstream/master
 			!mcpStore.resources.hasAttachments &&
 			!value.includes('\n')
 	);
@@ -410,13 +339,6 @@
 	$effect(() => {
 		void textHeight;
 
-<<<<<<< HEAD
-		const height = inputRef?.getContentDOM()?.offsetHeight ?? 0;
-		const fitsOneLine = height < CHAT_FORM_SINGLE_ROW_MAX_TEXT_PX;
-		const length = value.length;
-
-		if (!length) wrappedAtLength = Infinity;
-=======
 		const content = inputRef?.getContentDOM();
 		const lineHeight = content ? parseFloat(getComputedStyle(content).lineHeight) : 0;
 		const lines = content && lineHeight ? content.offsetHeight / lineHeight : 0;
@@ -427,7 +349,6 @@
 		if (!length && lastLength) wrappedAtLength = Infinity;
 
 		lastLength = length;
->>>>>>> upstream/master
 
 		if (!canBeSingleRow) {
 			isSingleRow = false;
@@ -450,8 +371,6 @@
 		isExpanded && deviceStore.isMobile ? (actionsEl ?? null) : pickerAnchor
 	);
 
-<<<<<<< HEAD
-=======
 	// The anchor covers the caret's line, kept within the form when the line is scrolled out
 	// of the editor's view; on a phone the form's top edge
 	function measurePickerAnchor() {
@@ -469,23 +388,13 @@
 		pickerAnchorBox = { height: Math.max(line.bottom - line.top, 1), top };
 	}
 
->>>>>>> upstream/master
 	// before the popover is drawn, and again as the query is typed and the line moves
 	$effect.pre(() => {
 		if (!isPickerOpen) return;
 
 		void value;
 
-<<<<<<< HEAD
-		const line = isExpanded && !deviceStore.isMobile ? inputRef?.getCaretRect() : null;
-		const formTop = pickerAnchor?.parentElement?.getBoundingClientRect().top ?? 0;
-
-		pickerAnchorBox = line
-			? { height: line.bottom - line.top, top: line.top - formTop }
-			: { height: 1, top: 0 };
-=======
 		measurePickerAnchor();
->>>>>>> upstream/master
 	});
 	// shown on hover (always on touch screens) while collapsed, always while expanded: on
 	// the phone sheet it keeps the collapsed card's place, below the status bar
@@ -556,9 +465,6 @@
 	function handleKeydown(event: KeyboardEvent) {
 		// Pickers consume navigation/escape keys first; when consumed, skip
 		// the enter-to-submit logic below and keep the key from the editor.
-<<<<<<< HEAD
-		if (pickers.handleKeydown(event)) {
-=======
 		// The directory picker takes the keys typed on its `/cwd` line; in the message below
 		// it only Escape, so Enter and the arrows there stay the message's
 		const isDirectoryKey = pickers.isCaretInCwdCommand() || event.key === KeyboardKey.ESCAPE;
@@ -567,7 +473,6 @@
 			(isDirectoryKey && workingDirectoryRef?.handleKeydown(event)) ||
 			pickers.handleKeydown(event)
 		) {
->>>>>>> upstream/master
 			event.preventDefault();
 
 			return;
@@ -798,8 +703,6 @@
 	async function submit() {
 		if (!canSubmit || disabled || hasLoadingAttachments || isSendWaiting) return;
 
-<<<<<<< HEAD
-=======
 		// sending closes the directory picker first, so its `/cwd` command is not sent as text
 		if (pickers.isWorkingDirectoryPickerOpen) {
 			pickers.handleWorkingDirectoryClose();
@@ -807,7 +710,6 @@
 			if (!canSubmit) return;
 		}
 
->>>>>>> upstream/master
 		if (voice.isRefining) {
 			isSendWaiting = true;
 
@@ -831,18 +733,6 @@
 		await submit();
 	}
 
-<<<<<<< HEAD
-	// Escape drops a recording, wherever the focus is
-	function handleWindowKeydown(event: KeyboardEvent) {
-		if (event.key !== KeyboardKey.ESCAPE || !voice.isActive || event.defaultPrevented) return;
-
-		event.preventDefault();
-		voice.cancel();
-	}
-</script>
-
-<svelte:window onkeydown={handleWindowKeydown} />
-=======
 	// Escape drops a recording, or else stops the reply, wherever the focus is. On the body, so it
 	// runs before the overlays' document listeners: a tooltip closing on Escape does not take the key
 	function handleBodyKeydown(event: KeyboardEvent) {
@@ -872,7 +762,6 @@
 		<ChatFormSystemMessageAttachment content={systemMessageAttachment} {disabled} />
 	{/if}
 {/snippet}
->>>>>>> upstream/master
 
 <ChatFormInputFileInputInvisible bind:this={fileInputRef} onFileSelect={handleFileSelect} />
 
@@ -952,12 +841,9 @@
 				'max-md:border-transparent max-md:focus-within:border-transparent max-md:dark:border-transparent max-md:dark:focus-within:border-transparent',
 				EXPANDED_SHEET_FILL
 			],
-<<<<<<< HEAD
-=======
 			// a dashed outline stands in for the card's edge, drawn inside it: the card keeps its size
 			systemMode &&
 				'!bg-muted !outline-2 -outline-offset-2 !outline-dashed !outline-border/50 [--glass-edge-focus:transparent] [--glass-edge:transparent]',
->>>>>>> upstream/master
 			disabled && 'cursor-not-allowed opacity-60'
 		]}
 		data-single-row={isSingleRow || undefined}
@@ -979,10 +865,7 @@
 			activeModelId={activeModelId ?? undefined}
 			{attachments}
 			class={isExpanded ? 'py-5 max-md:px-(--chat-form-side-inset)' : 'py-5'}
-<<<<<<< HEAD
-=======
 			leading={systemMessageAttachment ? systemMessageLeading : undefined}
->>>>>>> upstream/master
 			limitToSingleRow
 			onFileRemove={handleFileRemove}
 			style="scroll-padding: 1rem;"
@@ -1062,10 +945,7 @@
 						isVoiceRefining={voice.isRefining}
 						micWarning={micUnavailableReason ?? micError}
 						onFileUpload={handleFileUpload}
-<<<<<<< HEAD
-=======
 						onFilesSelect={handleFileSelect}
->>>>>>> upstream/master
 						onMicClick={handleMicClick}
 						{onStop}
 						onSystemPromptClick={() =>
@@ -1074,19 +954,11 @@
 							? pickers.handleWorkingDirectoryOpen
 							: undefined}
 						{showAddButton}
-<<<<<<< HEAD
-						{showModelSelector}
-						voice={{
-							action: voice.label,
-							hint: voice.hint,
-							prepare: () => void voice.prepare(),
-=======
 						showModelSelector={isModelSelectorShown}
 						voice={{
 							action: voice.label,
 							hint: voice.hint,
 							prepare: voice.prepare,
->>>>>>> upstream/master
 							show: voice.showButton,
 							unavailableReason: voice.unavailableReason,
 							unprepare: voice.unprepare
@@ -1114,23 +986,6 @@
 		></div>
 	{/if}
 
-<<<<<<< HEAD
-	{#if showWorkingDirectory}
-		<!-- opened from the chip, the + menu, a phone chat's header or `/cwd` -->
-		<ChatFormCurrentWorkingDirectory
-			bind:query={pickers.workingDirectoryQuery}
-			class="self-start"
-			customAnchor={activePickerAnchor}
-			directory={cwd}
-			{disabled}
-			isOpen={pickers.isWorkingDirectoryPickerOpen}
-			onChange={handleWorkingDirectoryChange}
-			onClose={pickers.handleWorkingDirectoryClose}
-			onOpen={pickers.handleWorkingDirectoryOpen}
-			showChip={showWorkingDirectoryChip}
-		/>
-	{/if}
-=======
 	<!-- The chips sit under the card. On a new chat, where the page centres the form, they
 	     hang below it and take no room: the card stays where it is as they come and go -->
 	<div
@@ -1158,7 +1013,6 @@
 			<ChatFormSystemMessageChip content={systemMessageChip} {disabled} />
 		{/if}
 	</div>
->>>>>>> upstream/master
 </form>
 
 <DialogMcpResourcesBrowser

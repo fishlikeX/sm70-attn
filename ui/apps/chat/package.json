@@ -1,10 +1,6 @@
 {
 	"name": "@ggml-org/llama-chat",
-<<<<<<< HEAD
-	"version": "0.1.0",
-=======
 	"version": "0.4.0",
->>>>>>> upstream/master
 	"description": "Llama Chat, the chat app for llama.cpp. Run it with npx @ggml-org/llama-chat against any llama-server.",
 	"keywords": [
 		"llama.cpp",
@@ -47,10 +43,7 @@
 		"build": "npm run build-pwa-assets && vite build",
 		"build-pwa-assets": "pwa-assets-generator --root . --config pwa-assets.config.ts && pwa-assets-generator --root . --config pwa-assets-dark.config.ts && node scripts/make-icons-circular.js",
 		"dev": "bash scripts/dev.sh",
-<<<<<<< HEAD
-=======
 		"dev:chat-only": "VITE_PUBLIC_AGENTIC=false bash scripts/dev.sh",
->>>>>>> upstream/master
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
@@ -88,11 +81,8 @@
 		"@codemirror/view": "6.43.15",
 		"@eslint/compat": "2.1.1",
 		"@eslint/js": "10.0.1",
-<<<<<<< HEAD
-=======
 		"@ggml-org/llama-brand": "0.1.0",
 		"@ggml-org/llama-demo": "file:../../lib/demo",
->>>>>>> upstream/master
 		"@internationalized/date": "3.12.2",
 		"@lezer/highlight": "1.2.5",
 		"@lucide/svelte": "1.46.0",
@@ -131,10 +121,6 @@
 		"globals": "16.5.0",
 		"highlight.js": "11.11.1",
 		"http-server": "14.1.1",
-<<<<<<< HEAD
-		"@ggml-org/llama-brand": "0.1.0",
-=======
->>>>>>> upstream/master
 		"mdsvex": "0.12.7",
 		"mode-watcher": "1.1.0",
 		"pdfjs-dist": "5.4.54",

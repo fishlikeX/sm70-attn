@@ -74,8 +74,6 @@ export const IMAGE_FILE_TYPES = {
 	}
 } as const;
 
-<<<<<<< HEAD
-=======
 /** Rendering defaults for PDF pages converted to images. PDF.js maps 1.0 scale to 72 DPI. */
 export const PDF_RENDERING = {
 	DEFAULT_DPI: 108,
@@ -84,7 +82,6 @@ export const PDF_RENDERING = {
 	POINTS_PER_INCH: 72
 } as const;
 
->>>>>>> upstream/master
 /** `content` that messages stored before the text was kept carry for a PDF sent as images. */
 export const PDF_AS_IMAGES_LEGACY_CONTENT_REGEX = /^PDF file with \d+ pages$/;
 

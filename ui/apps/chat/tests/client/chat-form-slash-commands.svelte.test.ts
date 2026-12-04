@@ -1,13 +1,8 @@
 // Guards the slash-command dispatch contract: commands dispatch only on
 // explicit selection (Enter/click in the picker), never mid-typing.
-<<<<<<< HEAD
-// Typing `/model is broken` is prose until the command is picked - the
-// buffer must survive; only an actual selection consumes the token.
-=======
 // Typing `/model is broken` is prose: `/model` takes no argument, so the
 // words after it close the picker and the buffer survives; only an actual
 // selection consumes the token.
->>>>>>> upstream/master
 
 import ChatFormPickersHarness from './components/ChatFormPickersHarness.svelte';
 import { tick } from 'svelte';
@@ -28,12 +23,7 @@ describe('slash command dispatch', () => {
 		expect(screen.component.getValue()).toBe('/model is broken');
 		expect(screen.component.getCalls()).not.toContain('openModelSelector');
 		expect(screen.component.getCalls().some((c) => c.startsWith('setValue:'))).toBe(false);
-<<<<<<< HEAD
-		expect(pickers.isCommandPickerOpen).toBe(true);
-		expect(pickers.commandQuery).toBe('model');
-=======
 		expect(pickers.isCommandPickerOpen).toBe(false);
->>>>>>> upstream/master
 	});
 
 	it('dispatches /model on explicit selection and consumes the token', async () => {
@@ -41,11 +31,7 @@ describe('slash command dispatch', () => {
 
 		await tick();
 
-<<<<<<< HEAD
-		screen.component.type('/model is broken');
-=======
 		screen.component.type('/model');
->>>>>>> upstream/master
 		await tick();
 
 		const pickers = screen.component.getPickers();
@@ -61,8 +47,6 @@ describe('slash command dispatch', () => {
 		expect(pickers.isCommandPickerOpen).toBe(false);
 	});
 
-<<<<<<< HEAD
-=======
 	it('opens the system message editor on /system-message and consumes the token', async () => {
 		const screen = render(ChatFormPickersHarness);
 
@@ -84,7 +68,6 @@ describe('slash command dispatch', () => {
 		expect(pickers.isCommandPickerOpen).toBe(false);
 	});
 
->>>>>>> upstream/master
 	it('seeds the prompt picker search from the token args on selection', async () => {
 		const screen = render(ChatFormPickersHarness);
 
@@ -175,8 +158,6 @@ describe('slash command dispatch', () => {
 		expect(pickers.isWorkingDirectoryPickerOpen).toBe(false);
 	});
 });
-<<<<<<< HEAD
-=======
 
 describe('commands anywhere in the message', () => {
 	it('opens the command picker for a command typed after other words', async () => {
@@ -360,4 +341,3 @@ describe('/cwd command in the chat input', () => {
 		expect(pickers.isCaretInCwdCommand()).toBe(false);
 	});
 });
->>>>>>> upstream/master

@@ -216,11 +216,7 @@ class SidebarDragStore {
 		window.removeEventListener('pointermove', this.#handleMove);
 		window.removeEventListener('pointerup', this.#handleUp);
 		window.removeEventListener('pointercancel', this.#handleCancel);
-<<<<<<< HEAD
-		window.removeEventListener('keydown', this.#handleKeydown);
-=======
 		window.removeEventListener('keydown', this.#handleKeydown, { capture: true });
->>>>>>> upstream/master
 
 		if (!gesture?.active) return;
 
@@ -261,12 +257,8 @@ class SidebarDragStore {
 		window.addEventListener('pointermove', this.#handleMove);
 		window.addEventListener('pointerup', this.#handleUp);
 		window.addEventListener('pointercancel', this.#handleCancel);
-<<<<<<< HEAD
-		window.addEventListener('keydown', this.#handleKeydown);
-=======
 		// capture: a drag takes Escape before the listeners that would act on it too
 		window.addEventListener('keydown', this.#handleKeydown, { capture: true });
->>>>>>> upstream/master
 	}
 
 	#scrollDelta(gesture: Gesture): number {

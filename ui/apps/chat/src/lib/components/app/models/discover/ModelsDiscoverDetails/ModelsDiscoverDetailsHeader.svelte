@@ -26,10 +26,7 @@
 
 	let {
 		baseModels,
-<<<<<<< HEAD
-=======
 		compact = false,
->>>>>>> upstream/master
 		details,
 		gguf,
 		hasReasoning,
@@ -89,17 +86,6 @@
 			</div>
 		</div>
 
-<<<<<<< HEAD
-		<Button
-			class="h-auto gap-1.5 px-2.5 py-1.5 text-caption"
-			href={HuggingFaceService.getModelUrl(modelId)}
-			rel="noopener noreferrer"
-			size="sm"
-			target="_blank"
-			variant="secondary"
-		>
-			<img alt="" class="size-3.5" src={asset('recommended-mcp/huggingface.ico')} />
-=======
 		{#if !compact}
 			<Button
 				class="h-auto gap-1.5 px-2.5 py-1.5 text-caption"
@@ -110,7 +96,6 @@
 				variant="secondary"
 			>
 				<img alt="" class="size-3.5" src={asset('recommended-mcp/huggingface.ico')} />
->>>>>>> upstream/master
 
 				View on Hugging Face
 

@@ -32,8 +32,6 @@ function pdfWithText(text: string): File {
 	return new File([body], 'hello.pdf', { type: 'application/pdf' });
 }
 
-<<<<<<< HEAD
-=======
 function imageDimensions(dataUrl: string): Promise<{ width: number; height: number }> {
 	return new Promise((resolve, reject) => {
 		const img = new Image();
@@ -44,7 +42,6 @@ function imageDimensions(dataUrl: string): Promise<{ width: number; height: numb
 	});
 }
 
->>>>>>> upstream/master
 describe('pdf-processing', () => {
 	it('extracts the text of a PDF', async () => {
 		const text = await convertPDFToText(pdfWithText('Hello from a PDF'));
@@ -58,8 +55,6 @@ describe('pdf-processing', () => {
 		expect(pages).toHaveLength(1);
 		expect(pages[0]).toMatch(/^data:image\/png;base64,/);
 	});
-<<<<<<< HEAD
-=======
 
 	it('renders pages at the requested DPI', async () => {
 		const onePage = pdfWithText('Page one');
@@ -88,5 +83,4 @@ describe('pdf-processing', () => {
 		// 10 DPI clamps to 72, the 1:1 scale
 		expect(size.width).toBe(612);
 	});
->>>>>>> upstream/master
 });

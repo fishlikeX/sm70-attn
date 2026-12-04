@@ -6,10 +6,6 @@
 		ScrollCarousel
 	} from '#lib/components/app/index.ts';
 	import { ScrollCarouselVariant } from '#lib/enums/index.ts';
-<<<<<<< HEAD
-	import type { DatabaseMessageExtraMcpResource } from '#lib/types/index.ts';
-	import { getAttachmentDisplayItems, isMcpPrompt, isMcpResource } from '#lib/utils/index.ts';
-=======
 	import { mediaGalleryStore } from '#lib/stores/index.ts';
 	import type { DatabaseMessageExtraMcpResource } from '#lib/types/index.ts';
 	import {
@@ -19,7 +15,6 @@
 		isMediaExtra
 	} from '#lib/utils/index.ts';
 	import type { Snippet } from 'svelte';
->>>>>>> upstream/master
 
 	interface Props {
 		class?: string;

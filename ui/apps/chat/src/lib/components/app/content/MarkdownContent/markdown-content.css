@@ -206,18 +206,6 @@
 	width: 100%;
 	margin: 1rem 0;
 	border-collapse: collapse;
-<<<<<<< HEAD
-	border: 1px solid var(--line-default);
-	border-radius: 0.375rem;
-	overflow: hidden;
-}
-
-.markdown-content :global(th) {
-	background: hsl(var(--surface-muted) / 0.3);
-	border: 1px solid var(--line-default);
-	padding: 0.5rem 0.75rem;
-	text-align: left;
-=======
 	/* a table is reference material, so it sits a step under the prose */
 	font-size: 0.875rem;
 	line-height: 1.5;
@@ -246,20 +234,10 @@
 .markdown-content :global(th) {
 	/* a header that wraps to two lines keeps its second line on the rule */
 	padding-block: 0.375rem 0.5rem;
->>>>>>> upstream/master
 	font-weight: 600;
 	vertical-align: bottom;
 }
 
-<<<<<<< HEAD
-.markdown-content :global(td) {
-	border: 1px solid var(--line-default);
-	padding: 0.5rem 0.75rem;
-}
-
-.markdown-content :global(tr:nth-child(even)) {
-	background: hsl(var(--surface-muted) / 0.1);
-=======
 /* GFM column alignment arrives as an align attribute, which any authored
    text-align beats, so the three cases are restated rather than inherited */
 .markdown-content :global(:is(th, td)[align='left']) {
@@ -268,7 +246,6 @@
 
 .markdown-content :global(:is(th, td)[align='center']) {
 	text-align: center;
->>>>>>> upstream/master
 }
 
 .markdown-content :global(:is(th, td)[align='right']) {
@@ -463,28 +440,10 @@ div.markdown-user-content :global(table) {
 	}
 }
 
-<<<<<<< HEAD
-/* Advanced table enhancements */
-.markdown-content :global(table) {
-	transition: all 0.2s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-	.markdown-content :global(table:hover) {
-		box-shadow:
-			0 4px 6px -1px rgb(0 0 0 / 0.1),
-			0 2px 4px -2px rgb(0 0 0 / 0.1);
-	}
-
-	.markdown-content :global(th:hover),
-	.markdown-content :global(td:hover) {
-		background: var(--surface-muted);
-=======
 /* A row lights up under the pointer, to follow a value across a wide table */
 @media (hover: hover) and (pointer: fine) {
 	.markdown-content :global(tbody tr:hover td) {
 		background: color-mix(in oklch, var(--surface-muted) 45%, transparent);
->>>>>>> upstream/master
 	}
 }
 
@@ -587,13 +546,7 @@ div.markdown-user-content :global(table) {
    the rows, so a table that fits shows no box around it */
 .markdown-content :global(.table-wrapper) {
 	overflow-x: auto;
-<<<<<<< HEAD
-	margin: 1.5rem 0;
-	border-radius: 0.5rem;
-	border: 1px solid var(--line-default);
-=======
 	margin: 1rem 0;
->>>>>>> upstream/master
 	/* a wide table scrolls here, it does not widen the column */
 	max-width: 100%;
 	overscroll-behavior-x: contain;

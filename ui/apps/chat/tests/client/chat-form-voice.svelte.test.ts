@@ -8,11 +8,7 @@ import ChatFormVoiceTestWrapper from './components/ChatFormVoiceTestWrapper.svel
 import { EditorView } from '@codemirror/view';
 import { VoiceTranscriptStatus } from '@ggml-org/llama-ui/voice';
 import { VoiceRecorderStatus } from '@ggml-org/llama-voice';
-<<<<<<< HEAD
-import { SETTINGS_KEYS, VOICE_MODE_MESSAGE } from '#lib/constants/index.ts';
-=======
 import { SETTINGS_KEYS, VOICE_MODE_MESSAGE, VOICE_WARMUP_REST_MS } from '#lib/constants/index.ts';
->>>>>>> upstream/master
 import { ServerRole, VoiceInputMode } from '#lib/enums/index.ts';
 import { voiceTranscriptsStore } from '#lib/stores/index.ts';
 import { parseFilesToMessageExtras } from '#lib/utils/browser-only.ts';
@@ -47,11 +43,7 @@ function seed(
 
 async function renderForm({ isLoading = false } = {}) {
 	const recorder = new FakeVoiceRecorder();
-<<<<<<< HEAD
-	const state = $state({ files: [] as ChatUploadedFile[], sent: 0, value: '' });
-=======
 	const state = $state({ files: [] as ChatUploadedFile[], sent: 0, stopped: 0, value: '' });
->>>>>>> upstream/master
 	const screen = render(ChatFormVoiceTestWrapper, { isLoading, state, voiceRecorder: recorder });
 
 	await tick();
@@ -295,8 +287,6 @@ describe('while a reply streams', () => {
 			.element(screen.getByRole('button', { name: VOICE_MODE_MESSAGE.voiceMessage }).last())
 			.toBeEnabled();
 	});
-<<<<<<< HEAD
-=======
 
 	it('drops the recording on Escape, and the reply goes on', async () => {
 		seed(true, VoiceInputMode.DICTATION);
@@ -311,7 +301,6 @@ describe('while a reply streams', () => {
 		expect(recorder.cancelled).toBe(1);
 		expect(state.stopped).toBe(0);
 	});
->>>>>>> upstream/master
 });
 
 describe('recording', () => {
@@ -596,8 +585,6 @@ describe('a voice message', () => {
 		voiceTranscriptsStore.forget(file.name);
 	});
 });
-<<<<<<< HEAD
-=======
 
 // the microphone opens ahead of a press only once the pointer rests on the button
 describe('the microphone warm-up', () => {
@@ -654,4 +641,3 @@ describe('the microphone warm-up', () => {
 		mic.restore();
 	});
 });
->>>>>>> upstream/master

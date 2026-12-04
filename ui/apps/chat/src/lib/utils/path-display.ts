@@ -8,14 +8,11 @@ import {
 	PATH_SEPARATOR,
 	TRAILING_SLASHES_REGEX
 } from '#lib/constants/index.ts';
-<<<<<<< HEAD
-=======
 
 /** `~` or a path under it, as typed or as a search from `~` returns it. */
 function isTildePath(path: string): boolean {
 	return path === HOME_TILDE || path.startsWith(HOME_TILDE_PREFIX);
 }
->>>>>>> upstream/master
 
 export function lastPathSegment(p: string): string {
 	const trimmed = p.replace(TRAILING_SLASHES_REGEX, '');

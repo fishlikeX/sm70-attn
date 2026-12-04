@@ -1,9 +1,6 @@
 <script lang="ts" module>
 	import { AI_TUTORIAL_MD } from '../fixtures/ai-tutorial.js';
-<<<<<<< HEAD
-=======
 	import { MARKDOWN_TABLES_MD } from '../fixtures/markdown-tables.js';
->>>>>>> upstream/master
 	import { MERMAID_DIAGRAMS_MD } from '../fixtures/mermaid-diagrams.js';
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { MarkdownContent } from '#lib/components/app/index.ts';
@@ -24,8 +21,6 @@
 />
 
 <Story
-<<<<<<< HEAD
-=======
 	args={{ class: 'max-w-[56rem] w-[calc(100vw-2rem)]', content: MARKDOWN_TABLES_MD }}
 	name="Tables"
 	play={async ({ canvasElement }) => {
@@ -68,7 +63,6 @@
 />
 
 <Story
->>>>>>> upstream/master
 	args={{ class: 'max-w-[56rem] w-[calc(100vw-2rem)]', content: MERMAID_DIAGRAMS_MD }}
 	name="Diagrams"
 	play={async ({ canvasElement }) => {

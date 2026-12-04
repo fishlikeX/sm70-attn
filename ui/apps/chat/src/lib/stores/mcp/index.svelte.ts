@@ -19,10 +19,7 @@ import {
 } from '#lib/constants/index.ts';
 import { ColorMode, HealthCheckStatus, MCPConnectionPhase, MCPRefType } from '#lib/enums/index.ts';
 import { MCPService } from '#lib/services/mcp.service.ts';
-<<<<<<< HEAD
-=======
 import { agenticMode } from '#lib/stores/agentic-mode.svelte.ts';
->>>>>>> upstream/master
 import { serverStore } from '#lib/stores/llama-server.svelte.ts';
 // direct imports between stores, not via the barrel, to avoid circular deps
 import { MCPHealthCheckManager, type McpHealthHost } from '#lib/stores/mcp/health.svelte.ts';

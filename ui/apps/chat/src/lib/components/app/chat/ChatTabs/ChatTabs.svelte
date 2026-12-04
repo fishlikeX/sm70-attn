@@ -2,15 +2,11 @@
 	import ChatTabsItem from './ChatTabsItem.svelte';
 	import ChatTabsNewChatButton from './ChatTabsNewChatButton.svelte';
 	import { ArrowRightToLine, ListX, Square, SquarePen, X } from '@lucide/svelte';
-<<<<<<< HEAD
-	import { ContextMenuActions, ScrollCarousel } from '#lib/components/app/index.ts';
-=======
 	import {
 		ContextMenuActions,
 		ConversationActions,
 		ScrollCarousel
 	} from '#lib/components/app/index.ts';
->>>>>>> upstream/master
 	import {
 		CHAT_TABS_MAX_WIDTH,
 		NEW_CHAT_LABEL,
@@ -33,18 +29,6 @@
 	let activeId = $derived(view.activeId);
 
 	let tabs = $derived(
-<<<<<<< HEAD
-		view.ids.map((id) =>
-			id === NEW_CHAT_TAB_ID
-				? { href: view.hrefFor(id), icon: SquarePen, id, name: NEW_CHAT_LABEL }
-				: {
-						href: view.hrefFor(id),
-						id,
-						name:
-							conversationsStore.conversations.find((c) => c.id === id)?.name ?? UNNAMED_CHAT_LABEL
-					}
-		)
-=======
 		view.ids.map((id) => {
 			if (id === NEW_CHAT_TAB_ID) {
 				return { href: view.hrefFor(id), icon: SquarePen, id, name: NEW_CHAT_LABEL };
@@ -59,7 +43,6 @@
 				name: conversation?.name ?? UNNAMED_CHAT_LABEL
 			};
 		})
->>>>>>> upstream/master
 	);
 
 	// hide the New chat button while a new-chat tab is already open
@@ -151,8 +134,6 @@
 	});
 </script>
 
-<<<<<<< HEAD
-=======
 {#snippet tabItem(tab: (typeof tabs)[number], actions: MenuAction[])}
 	<ContextMenuActions {actions}>
 		<ChatTabsItem
@@ -167,7 +148,6 @@
 	</ContextMenuActions>
 {/snippet}
 
->>>>>>> upstream/master
 <nav
 	aria-label="Open conversations"
 	class={[
@@ -185,19 +165,6 @@
 			innerClass="items-center gap-1.25"
 		>
 			{#each tabs as tab (tab.id)}
-<<<<<<< HEAD
-				<ContextMenuActions actions={tabActions(tab.id)}>
-					<ChatTabsItem
-						isActive={tab.id === activeId}
-						isLoading={loadingIds.has(tab.id)}
-						onActivate={(id) => tabsStore.activate(id)}
-						onAuxClick={handleAuxClick}
-						onClose={handleClose}
-						onStop={handleStop}
-						{tab}
-					/>
-				</ContextMenuActions>
-=======
 				<!-- a chat's tab also offers what its sidebar row does, after the tab's own actions -->
 				{#if tab.conversation}
 					<ConversationActions
@@ -213,7 +180,6 @@
 				{:else}
 					{@render tabItem(tab, tabActions(tab.id))}
 				{/if}
->>>>>>> upstream/master
 			{/each}
 
 			{#if showNewChatButton}

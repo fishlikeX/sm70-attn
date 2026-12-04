@@ -1,11 +1,7 @@
 <script lang="ts">
 	import { ArrowRight, Copy, Edit, GitBranch, RefreshCw, Trash2 } from '@lucide/svelte';
 	import { ContextMenuActions } from '#lib/components/app/index.ts';
-<<<<<<< HEAD
-	import { NATIVE_CONTEXT_MENU_SELECTOR } from '#lib/constants/index.ts';
-=======
 	import { NATIVE_CONTEXT_MENU_SELECTOR, SHARE_ACTION } from '#lib/constants/index.ts';
->>>>>>> upstream/master
 	import { getChatMessageActionsContext, getChatMessageEditContext } from '#lib/contexts/index.ts';
 	import { MessageRole } from '#lib/enums/index.ts';
 	import type { MenuAction } from '#lib/types/index.ts';
@@ -43,10 +39,7 @@
 					}
 				]
 			: []),
-<<<<<<< HEAD
-=======
 		...(messageActions.share ? [{ ...SHARE_ACTION, onclick: messageActions.share }] : []),
->>>>>>> upstream/master
 		{
 			icon: Trash2,
 			label: 'Delete',

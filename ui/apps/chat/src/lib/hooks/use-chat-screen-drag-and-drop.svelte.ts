@@ -8,10 +8,7 @@
  * event stops here, so the app-wide import overlay stays out of the chat.
  */
 
-<<<<<<< HEAD
-=======
 import { getDropImportContext } from '#lib/contexts/index.ts';
->>>>>>> upstream/master
 import { chatStore } from '#lib/stores/index.ts';
 
 interface UseChatScreenDragAndDropOptions {

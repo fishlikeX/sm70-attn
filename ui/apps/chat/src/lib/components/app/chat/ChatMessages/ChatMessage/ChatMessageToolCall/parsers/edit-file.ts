@@ -4,32 +4,17 @@
 // `error` fields. The path is display-only (block title), so a call
 // that has not streamed one still shows its diffs.
 
-<<<<<<< HEAD
-import {
-	extractToolArgPath,
-	extractToolArgString,
-	fileNameFromPath,
-	parseToolArgs
-} from './_shared';
-import { TOOL_ARG_PATH_KEYS } from '#lib/constants/index.ts';
-import { BuiltInTool } from '#lib/enums/index.ts';
-=======
 import { extractToolArgPath, parseToolArgs } from './_shared';
 import { extractToolArgString, fileNameFromPath } from '@ggml-org/llama-harness';
 import { TOOL_ARG_PATH_KEYS } from '#lib/constants/index.ts';
 import { BuiltInTool, DiffLineKind } from '#lib/enums/index.ts';
->>>>>>> upstream/master
 import type {
 	AgenticSection,
 	EditFileEdit,
 	EditFileMeta,
 	EditFileTitleMeta
 } from '#lib/types/index.ts';
-<<<<<<< HEAD
-import { tryParseToolResultObject } from '#lib/utils/index.ts';
-=======
 import { computeLineDiff, memoizeBounded, tryParseToolResultObject } from '#lib/utils/index.ts';
->>>>>>> upstream/master
 
 export function parseEditFileMeta(section: AgenticSection): EditFileMeta | null {
 	const args = parseToolArgs(BuiltInTool.SERVER_EDIT_FILE, section, { partial: true });

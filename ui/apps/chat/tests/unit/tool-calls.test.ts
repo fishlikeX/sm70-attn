@@ -20,10 +20,7 @@ import { AgenticSectionType, BuiltInTool } from '#lib/enums/index.ts';
 import type { AgenticSection, WriteFileMeta } from '#lib/types/index.ts';
 import {
 	abbreviateHome,
-<<<<<<< HEAD
-=======
 	abbreviateWorkingDir,
->>>>>>> upstream/master
 	formatCwdMessage,
 	lastPathSegment,
 	parseCwdMessage

@@ -4,11 +4,8 @@
 	are drawn here.
 -->
 <script lang="ts">
-<<<<<<< HEAD
-=======
 	import { NativeSelect } from '@ggml-org/llama-ui/app/forms';
 	import { InsetList, InsetListRow } from '@ggml-org/llama-ui/app/sheets';
->>>>>>> upstream/master
 	import { Label } from '@ggml-org/llama-ui/ui/label';
 	import * as Select from '@ggml-org/llama-ui/ui/select';
 	import {
@@ -17,14 +14,10 @@
 		VOICE_MICROPHONE_AUTO,
 		VOICE_MICROPHONE_DEFAULT
 	} from '@ggml-org/llama-voice';
-<<<<<<< HEAD
-	import { SettingsChatFields } from '#lib/components/app/settings/index.ts';
-=======
 	import {
 		SettingsChatFields,
 		SettingsChatFieldsInset
 	} from '#lib/components/app/settings/index.ts';
->>>>>>> upstream/master
 	import {
 		SETTING_CONFIG_INFO,
 		SETTINGS_KEYS,
@@ -34,30 +27,16 @@
 	} from '#lib/constants/index.ts';
 	import { modelsStore, serverStore } from '#lib/stores/index.ts';
 	import { isTranscriptionOnlyModel } from '#lib/utils/voice-mode.ts';
-<<<<<<< HEAD
-	import { onMount } from 'svelte';
-
-	interface Props {
-		fields: SettingsFieldConfig[];
-=======
 	import { onMount, type Snippet } from 'svelte';
 
 	interface Props {
 		fields: SettingsFieldConfig[];
 		/** Draw the section as a phone's inset list, for the settings sheet. */
 		inset?: boolean;
->>>>>>> upstream/master
 		localConfig: SettingsConfigType;
 		onConfigChange: (key: string, value: string | boolean) => void;
 	}
 
-<<<<<<< HEAD
-	let { fields, localConfig, onConfigChange }: Props = $props();
-
-	const KEY = SETTINGS_KEYS.VOICE_TRANSCRIPTION_MODEL;
-
-	// the picker sits right after the Voice input field
-=======
 	let { fields, inset = false, localConfig, onConfigChange }: Props = $props();
 
 	/** Names the two pickers for the tests and demos that look for them. */
@@ -82,7 +61,6 @@
 	const KEY = SETTINGS_KEYS.VOICE_TRANSCRIPTION_MODEL;
 
 	// the pickers sit right after the Voice input field
->>>>>>> upstream/master
 	let splitAt = $derived(fields.findIndex((f) => f.key === SETTINGS_KEYS.VOICE_INPUT_MODE) + 1);
 	let isRouter = $derived(serverStore.isRouterMode);
 	let current = $derived(String(localConfig[KEY] ?? VOICE_TRANSCRIPTION_MODEL_AUTO));
@@ -185,13 +163,6 @@
 	);
 </script>
 
-<<<<<<< HEAD
-<div class="space-y-6">
-	<SettingsChatFields fields={fields.slice(0, splitAt)} {localConfig} {onConfigChange} />
-
-	<div class="space-y-2" data-slot="voice-microphone">
-		<Label class="text-label" for={MIC_KEY}>Microphone</Label>
-=======
 {#snippet singleModelNote()}
 	{#if singleModel}
 		{VOICE_TAB_TEXT.ONE_MODEL_NAMED}
@@ -205,7 +176,6 @@
 {#snippet microphonePicker()}
 	<div class="space-y-2" data-slot={VOICE_TAB_SLOTS.MICROPHONE}>
 		<Label class="text-label" for={MIC_KEY}>{VOICE_TAB_TEXT.MICROPHONE}</Label>
->>>>>>> upstream/master
 
 		<Select.Root
 			onValueChange={(value) => onConfigChange(MIC_KEY, value)}
@@ -224,17 +194,6 @@
 		<p class="mt-1 text-caption text-muted-foreground">{SETTING_CONFIG_INFO[MIC_KEY]}</p>
 
 		{#if micNamesHidden}
-<<<<<<< HEAD
-			<p class="text-caption text-muted-foreground">
-				The browser names your microphones once you have allowed one, e.g. after your first
-				recording.
-			</p>
-		{/if}
-	</div>
-
-	<div class="space-y-2" data-slot="voice-transcription-model">
-		<Label class="text-label" for={KEY}>Transcription model</Label>
-=======
 			<p class="text-caption text-muted-foreground">{VOICE_TAB_TEXT.MIC_NAMES_HIDDEN}</p>
 		{/if}
 	</div>
@@ -243,7 +202,6 @@
 {#snippet transcriptionModelPicker()}
 	<div class="space-y-2" data-slot={VOICE_TAB_SLOTS.TRANSCRIPTION_MODEL}>
 		<Label class="text-label" for={KEY}>{VOICE_TAB_TEXT.TRANSCRIPTION_MODEL}</Label>
->>>>>>> upstream/master
 
 		{#if isRouter}
 			<Select.Root
@@ -283,24 +241,6 @@
 				>) unloads the chat model to do it.
 			</p>
 		{:else}
-<<<<<<< HEAD
-			<p class="text-body-sm text-muted-foreground">
-				{#if singleModel}
-					This server runs one model, <span class="font-medium text-foreground">{singleModel}</span
-					>.
-					{singleModelHasAudio
-						? 'It has audio input, so it transcribes your voice.'
-						: 'It has no audio input, so voice input is not available on this server.'}
-				{:else}
-					This server runs one model, which transcribes your voice when it has audio input.
-				{/if}
-			</p>
-		{/if}
-	</div>
-
-	<SettingsChatFields fields={fields.slice(splitAt)} {localConfig} {onConfigChange} />
-</div>
-=======
 			<p class="text-body-sm text-muted-foreground">{@render singleModelNote()}</p>
 		{/if}
 	</div>
@@ -391,4 +331,3 @@
 		<SettingsChatFields fields={fields.slice(splitAt)} {localConfig} {onConfigChange} />
 	</div>
 {/if}
->>>>>>> upstream/master

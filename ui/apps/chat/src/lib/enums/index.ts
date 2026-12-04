@@ -114,10 +114,6 @@ export {
 	ScrollCarouselVariant,
 	SidebarAction,
 	SidebarSectionKind,
-<<<<<<< HEAD
-	SurfaceTheme,
-=======
->>>>>>> upstream/master
 	TooltipSide,
 	UrlProtocol
 } from './ui.enums';
@@ -137,8 +133,5 @@ export {
 export { SplashOrientation } from './splash.enums';
 
 export { ChatFormVoiceState, VoiceInputMode, VoiceMode, VoiceModelRole } from './voice.enums';
-<<<<<<< HEAD
-=======
 
 export { AddSheetPage, ModelsSheetPage, SettingsSheetPage } from './sheet.enums';
->>>>>>> upstream/master

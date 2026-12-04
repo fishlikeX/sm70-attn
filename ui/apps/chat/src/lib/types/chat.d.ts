@@ -382,9 +382,6 @@ export interface ChatFormActionsContext {
 	onWorkingDirectoryClick?: () => void;
 	/** The working directory's name in the + menu, or what sets one. */
 	readonly workingDirectoryLabel: string;
-<<<<<<< HEAD
-=======
 	/** The working directory's abbreviated path, or null when none is set. */
 	readonly workingDirectory: string | null;
->>>>>>> upstream/master
 }

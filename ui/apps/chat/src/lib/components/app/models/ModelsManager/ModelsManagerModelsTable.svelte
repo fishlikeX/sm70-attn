@@ -9,10 +9,7 @@
 		type ModelQuantGroup,
 		type ModelsTableGroup
 	} from './utils';
-<<<<<<< HEAD
-=======
 	import * as Collapsible from '@ggml-org/llama-ui/ui/collapsible';
->>>>>>> upstream/master
 	import * as Empty from '@ggml-org/llama-ui/ui/empty';
 	import {
 		ArrowDown,

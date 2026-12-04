@@ -25,14 +25,9 @@ import {
 } from '#lib/enums/index.ts';
 import { ChatService } from '#lib/services/chat.service.ts';
 import { DatabaseService } from '#lib/services/database.service.ts';
-<<<<<<< HEAD
-// direct imports between stores, not via the barrel, to avoid circular deps
-import { agenticStore } from '#lib/stores/agentic/index.svelte.ts';
-=======
 import { agenticStore } from '#lib/stores/agentic/index.svelte.ts';
 // direct imports between stores, not via the barrel, to avoid circular deps
 import { agenticMode } from '#lib/stores/agentic-mode.svelte.ts';
->>>>>>> upstream/master
 import { chatActivityStore } from '#lib/stores/chat/activity.svelte.ts';
 import { type ChatFlowsHost, ChatMessageFlows } from '#lib/stores/chat/flows.svelte.ts';
 import { chatProcessingStore } from '#lib/stores/chat/processing.svelte.ts';
@@ -254,14 +249,6 @@ class ChatStore implements ChatStreamHost, ChatFlowsHost {
 			this.preEncodeAbortController = null;
 		}
 	}
-	/**
-	 * Whether the branch holds a step to summarize before the steps a
-	 * compaction preserves.
-	 */
-	canCompact(messages: DatabaseMessage[]): boolean {
-		return canCompactMessages(messages, this.compactionPreserve());
-	}
-
 	/**
 	 * Whether the branch holds a step to summarize before the steps a
 	 * compaction preserves.
@@ -765,8 +752,6 @@ class ChatStore implements ChatStreamHost, ChatFlowsHost {
 		}
 	}
 
-<<<<<<< HEAD
-=======
 	/**
 	 * Saves the system message written in the chat form or its dialog. A new chat keeps it
 	 * pending until the first message is sent, so no empty conversation is created.
@@ -793,7 +778,6 @@ class ChatStore implements ChatStreamHost, ChatFlowsHost {
 		if (index !== -1) conversationsStore.updateMessageAtIndex(index, { content });
 	}
 
->>>>>>> upstream/master
 	async sendMessage(content: string, extras?: DatabaseMessageExtra[]): Promise<void> {
 		if (!content.trim() && (!extras || extras.length === 0)) return;
 

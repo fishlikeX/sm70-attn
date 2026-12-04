@@ -1,8 +1,5 @@
 import { AttachmentType, FileTypeCategory } from '#lib/enums/index.ts';
-<<<<<<< HEAD
-=======
 import type { DatabaseMessageExtraImageFile } from '#lib/types/index.ts';
->>>>>>> upstream/master
 import { getFileTypeCategory, getFileTypeCategoryByExtension } from '#lib/utils/index.ts';
 
 /**

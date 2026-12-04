@@ -1,19 +1,3 @@
-<<<<<<< HEAD
-/**
- * Slash-command token detection for the chat form. Valid only at offset 0.
- */
-export function findCommandToken(
-	value: string
-): { name: string; args: string; end: number } | null {
-	if (!value.startsWith('/')) return null;
-
-	const rest = value.slice(1);
-	const spaceIdx = rest.search(/\s/);
-	const name = spaceIdx === -1 ? rest : rest.slice(0, spaceIdx);
-	const args = spaceIdx === -1 ? '' : rest.slice(spaceIdx + 1);
-
-	return { args, end: value.length, name };
-=======
 import {
 	COMMAND_NAME_REGEX,
 	CWD_COMMAND_PREFIX,
@@ -129,7 +113,6 @@ export function findCommandToken(
 	}
 
 	return withArgs ?? word;
->>>>>>> upstream/master
 }
 
 /**
@@ -138,22 +121,11 @@ export function findCommandToken(
  * the picker does not re-open on in-token edits.
  */
 export interface CommandDismissSnapshot {
-<<<<<<< HEAD
-=======
 	start: number;
->>>>>>> upstream/master
 	name: string;
 	args: string;
 }
 
-<<<<<<< HEAD
-export function takeCommandDismissSnapshot(value: string): CommandDismissSnapshot | null {
-	const token = findCommandToken(value);
-
-	if (!token) return null;
-
-	return { args: token.args, name: token.name };
-=======
 export function takeCommandDismissSnapshot(
 	value: string,
 	cursor: number,
@@ -266,5 +238,4 @@ export function locateCwdCommand(
 	}
 
 	return { end, query: value.slice(argsStart, end).trimEnd(), start: found };
->>>>>>> upstream/master
 }

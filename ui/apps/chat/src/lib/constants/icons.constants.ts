@@ -11,11 +11,6 @@ import FileIcon from '@lucide/svelte/icons/file';
 // not a microphone: that one is for recording and dictation
 import AudioIcon from '@lucide/svelte/icons/file-headphone';
 import FileTextIcon from '@lucide/svelte/icons/file-text';
-<<<<<<< HEAD
-import CompactCommandIcon from '@lucide/svelte/icons/fold-vertical';
-import CwdCommandIcon from '@lucide/svelte/icons/folder-open';
-=======
->>>>>>> upstream/master
 import ImageIcon from '@lucide/svelte/icons/image';
 import LoadingIcon from '@lucide/svelte/icons/loader-2';
 import ModelIcon from '@lucide/svelte/icons/package';
@@ -23,20 +18,12 @@ import PauseDownloadIcon from '@lucide/svelte/icons/pause';
 import ResumeDownloadIcon from '@lucide/svelte/icons/play';
 import LoadIcon from '@lucide/svelte/icons/power';
 import RetryIcon from '@lucide/svelte/icons/rotate-cw';
-<<<<<<< HEAD
-import PromptCommandIcon from '@lucide/svelte/icons/sparkles';
-import VideoIcon from '@lucide/svelte/icons/video';
-import { ChatFormCommandAction, FileTypeCategory, ModelCapability } from '#lib/enums/index.ts';
-import type { ModelCapabilities } from '#lib/types/models.js';
-import type { Component } from 'svelte';
-=======
 // the box with an arrow leaving it, not the three joined dots
 import ShareIcon from '@lucide/svelte/icons/share';
 import VideoIcon from '@lucide/svelte/icons/video';
 import CancelLoadIcon from '@lucide/svelte/icons/x';
 import { FileTypeCategory, ModelCapability } from '#lib/enums/index.ts';
 import type { ModelCapabilities } from '#lib/types/models.js';
->>>>>>> upstream/master
 export {
 	CAPABILITY_ICONS,
 	CAPABILITY_LABELS,
@@ -82,17 +69,6 @@ export const CAPABILITY_FLAG_KEYS: Record<ModelCapability, keyof ModelCapabiliti
 	[ModelCapability.TOOL_USE]: 'tools'
 };
 
-<<<<<<< HEAD
-/** Icons of the slash-command picker, one per chat-form command. */
-export const CHAT_FORM_COMMAND_ICONS: Record<ChatFormCommandAction, Component> = {
-	[ChatFormCommandAction.COMPACT]: CompactCommandIcon,
-	[ChatFormCommandAction.CWD]: CwdCommandIcon,
-	[ChatFormCommandAction.MODEL]: MODEL_ICON,
-	[ChatFormCommandAction.PROMPT]: PromptCommandIcon
-};
-
-=======
->>>>>>> upstream/master
 /** Icons of the download control a manager row shows while it downloads. */
 export const MODEL_DOWNLOAD_ICONS = {
 	pause: PauseDownloadIcon,

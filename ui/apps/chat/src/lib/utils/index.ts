@@ -11,10 +11,7 @@
 export { getAuthHeaders, getJsonHeaders, sanitizeHeaders } from './api-headers';
 export { ApiError, apiDelete, apiFetch, apiFetchWithParams, apiPost } from './api-fetch';
 export { withBase } from './base-path';
-<<<<<<< HEAD
-=======
 export { getServerBase, loadServerConfig, serverUrl, setServerBase } from './server-config';
->>>>>>> upstream/master
 export { validateApiKey } from './api-key-validation';
 
 // Attachment utilities
@@ -128,10 +125,7 @@ export {
 	formatJsonPretty,
 	formatTime,
 	formatLocalIso,
-<<<<<<< HEAD
-=======
 	formatElapsedTime,
->>>>>>> upstream/master
 	formatPerformanceTime,
 	formatRelativeTime,
 	formatAttachmentText
@@ -261,11 +255,7 @@ export {
 	type PathQuery
 } from './working-directory';
 
-<<<<<<< HEAD
-export { resolveTabTarget, resolveTabView, type TabView } from './chat-tabs';
-=======
 export { resolveTabTarget, resolveTabView, resolveWindowCloseTab, type TabView } from './chat-tabs';
->>>>>>> upstream/master
 
 // Shared `file_glob_search` runner with a short-lived result cache
 export { runFolderSearch, runGlobSearch, runGlobSearchWithChildren } from './glob-search';
@@ -427,7 +417,7 @@ export { type GgufMetadata, type GgufValue, readGgufMetadata } from './gguf-meta
 export { uuid } from './uuid';
 
 // CSS utilities
-export { applySurfaceTheme, remToPx } from './css';
+export { remToPx } from './css';
 
 // Audio format helper (used by agentic store and chat service)
 export { getAudioInputFormat } from './audio-format';

@@ -1,9 +1,5 @@
 <script lang="ts">
 	import ModelLoadHighlight from '../ModelLoadHighlight.svelte';
-<<<<<<< HEAD
-	import ModelsSelectorReasoning from './ModelsSelectorReasoning.svelte';
-=======
->>>>>>> upstream/master
 	import ModelsSelectorReasoningBadge from './ModelsSelectorReasoningBadge.svelte';
 	import * as Tooltip from '@ggml-org/llama-ui/ui/tooltip';
 	import { ChevronDown, Loader2 } from '@lucide/svelte';
@@ -17,10 +13,7 @@
 	import {
 		DROPDOWN_MENU_CONTENT_SEARCH_SELECTOR,
 		MODEL_ICON,
-<<<<<<< HEAD
-=======
 		MODELS_SHEET_QUICK_COUNT,
->>>>>>> upstream/master
 		SETTINGS_KEYS
 	} from '#lib/constants/index.ts';
 	import { KeyboardKey, ServerModelStatus } from '#lib/enums/index.ts';
@@ -31,16 +24,10 @@
 		modelsStore,
 		serverStore,
 		settingsStore,
-<<<<<<< HEAD
-		uiStore
-	} from '#lib/stores/index.ts';
-	import { type ModelItem, modelLoadFraction } from '#lib/utils/index.ts';
-=======
 		uiStore,
 		voiceStore
 	} from '#lib/stores/index.ts';
 	import { modelLoadFraction, pickQuickModels } from '#lib/utils/index.ts';
->>>>>>> upstream/master
 	import { untrack } from 'svelte';
 
 	interface Props {
@@ -282,77 +269,6 @@
 	{/if}
 {/snippet}
 
-<<<<<<< HEAD
-{#snippet modelOption(item: ModelItem, hideOrgName: boolean)}
-	{@const { option } = item}
-	{@const isSelected = ms.activeId === option.id}
-	{@const isHighlighted = option.id === highlightedId}
-	{@const isFav = ms.isFavorite(option.model)}
-
-	<ModelsSelectorOption
-		{hideOrgName}
-		{isFav}
-		{isHighlighted}
-		{isSelected}
-		onKeyDown={(event) => {
-			if (event.key === KeyboardKey.ENTER || event.key === KeyboardKey.SPACE) {
-				event.preventDefault();
-				void handleModelKeyAction(option.id, event.altKey);
-			}
-		}}
-		onMouseEnter={() => (highlightedId = option.id)}
-		onSelect={ms.handleSelect}
-		{option}
-	/>
-{/snippet}
-
-{#snippet reasoningFooter()}
-	<ModelsSelectorReasoning variant="list" />
-{/snippet}
-
-{#snippet pickerList(listClass: string)}
-	<div class={['models-list', listClass]}>
-		{#if !ms.isCurrentModelInCache && displayModel}
-			<!-- Show unavailable model as first option (disabled) -->
-			<button
-				aria-disabled="true"
-				aria-selected="true"
-				class="flex w-full cursor-not-allowed items-center bg-surface-danger p-2 text-left text-body-sm text-fg-danger"
-				disabled
-				role="option"
-				type="button"
-			>
-				<ModelId
-					class="flex-1"
-					hideOrgName={!showOrgName}
-					hideQuantization
-					modelId={displayModel}
-				/>
-
-				<span class="ml-2 text-caption whitespace-nowrap opacity-70">(not available)</span>
-			</button>
-		{/if}
-
-		{#if ms.isEmpty}
-			<p class="px-4 py-3 text-body-sm text-muted-foreground">{ms.emptyMessage}</p>
-		{/if}
-
-		<ModelsSelectorList
-			activeId={ms.activeId}
-			currentModel={displayModel}
-			favorites={ms.favoriteItems}
-			groups={ms.groupedFilteredOptions}
-			loaded={ms.loadedItems}
-			onSelect={ms.handleSelect}
-			renderOption={modelOption}
-			sectionHeaderClass="[&:not(:first-child)]:mt-2 mb-1 px-2 py-2.5 text-body-sm font-semibold text-foreground/80 select-none"
-			{showOrgName}
-		/>
-	</div>
-{/snippet}
-
-=======
->>>>>>> upstream/master
 {#if ms.loading && ms.options.length === 0 && ms.isMultiModel}
 	<div class="flex items-center gap-2 text-caption text-muted-foreground">
 		<Loader2 class="size-icon-sm animate-spin" />
@@ -386,14 +302,10 @@
 			bind:open={isOpen}
 			activeId={ms.activeId}
 			emptyMessage={ms.emptyMessage}
-<<<<<<< HEAD
-			footer={showReasoning ? reasoningFooter : undefined}
-=======
 			favoriteItems={ms.favoriteItems}
 			groups={ms.groupedFilteredOptions}
 			hideOrgName={!showOrgName}
 			{highlightedId}
->>>>>>> upstream/master
 			isEmpty={ms.isEmpty && ms.isCurrentModelInCache}
 			loadedItems={ms.loadedItems}
 			onOpenChange={ms.handleOpenChange}
@@ -436,14 +348,10 @@
 		bind:open={isOpen}
 		activeId={ms.activeId}
 		emptyMessage={ms.emptyMessage}
-<<<<<<< HEAD
-		footer={showReasoning ? reasoningFooter : undefined}
-=======
 		favoriteItems={ms.favoriteItems}
 		groups={ms.groupedFilteredOptions}
 		hideOrgName={!showOrgName}
 		{highlightedId}
->>>>>>> upstream/master
 		isEmpty={ms.isEmpty && ms.isCurrentModelInCache}
 		loadedItems={ms.loadedItems}
 		onOpenChange={ms.handleOpenChange}

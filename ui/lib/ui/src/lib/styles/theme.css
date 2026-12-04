@@ -10,11 +10,7 @@
  *   @import '@ggml-org/llama-brand/css/colors.css';
  *   @import '@ggml-org/llama-ui/theme.css';
  *
-<<<<<<< HEAD
- * Dark mode is the `dark` class on <html>; the Matte light surfaces are the `theme-matte` class.
-=======
  * Dark mode is the `dark` class on <html>.
->>>>>>> upstream/master
  */
 
 @import './fonts.css';

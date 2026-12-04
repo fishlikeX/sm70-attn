@@ -486,26 +486,9 @@ export { default as ChatMessage } from './ChatMessages/ChatMessage/ChatMessage.s
  *
  * **Architecture:**
  * - Uses `deriveAgenticSections()` from `#lib/utils/index.ts` to build sections from structured data
-<<<<<<< HEAD
- * - Renders sections as CollapsibleContentBlock components
- * - Handles streaming state for progressive content display
- * - Falls back to MarkdownContent for plain text sections
- *
- * **Execution States:**
- * - **Streaming**: Animated spinner, block expanded, auto-scroll enabled
- * - **Pending**: Waiting indicator for queued tool calls
- * - **Completed**: Static display, block collapsed by default
- *
- * **Features:**
- * - JSON arguments syntax highlighting via SyntaxHighlightedCode
- * - Tool results display with formatting
- * - Plain text sections between markers rendered as markdown
- * - Smart collapse defaults (expanded while streaming, collapsed when done)
-=======
  * - Groups runs of calls and reasoning with `groupToolCallRuns()` into ChatMessageToolCallGroup rows
  * - Renders each call through ChatMessageToolCallBlock, text through MarkdownContent
  * - Carries the live status, the task timer and the permission and continue cards
->>>>>>> upstream/master
  *
  * @example
  * ```svelte

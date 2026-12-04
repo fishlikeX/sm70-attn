@@ -9,11 +9,7 @@
 	import { XCircle } from '@lucide/svelte';
 	import { SyntaxHighlightedCode } from '#lib/components/app/index.ts';
 	import { MAX_HEIGHT_CODE_BLOCK, RESULT_STAT_SEPARATOR } from '#lib/constants/index.ts';
-<<<<<<< HEAD
-	import { FileTypeText } from '#lib/enums/index.ts';
-=======
 	import { AgenticSectionType, FileTypeText } from '#lib/enums/index.ts';
->>>>>>> upstream/master
 	import { toolsStore } from '#lib/stores/index.ts';
 	import type { AgenticSection } from '#lib/types/index.ts';
 	import {
@@ -67,18 +63,10 @@
 				</span>
 			{/if}
 
-<<<<<<< HEAD
-				{#if editFileMeta?.errorMessage}
-					<span class="shrink-0 text-caption italic text-muted-foreground/70">(failed)</span>
-				{/if}
-			</span>
-		</span>
-=======
 			{#if editFileMeta?.errorMessage}
 				<span class="shrink-0 text-caption italic text-muted-foreground/70">(failed)</span>
 			{/if}
 		</ToolCallTitle>
->>>>>>> upstream/master
 	{/snippet}
 
 	{#snippet children(_meta, ctx)}

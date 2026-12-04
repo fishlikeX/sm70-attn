@@ -10,10 +10,6 @@ import { API_MODELS, MODEL_ID, type ModelSidecar } from '#lib/constants/index.ts
 import { ServerModelStatus } from '#lib/enums/index.ts';
 import type { ModelSidecarBadge, ParsedModelId } from '#lib/types/models.js';
 import { getAuthHeaders } from '#lib/utils/api-headers.ts';
-<<<<<<< HEAD
-import { withBase } from '#lib/utils/base-path.ts';
-=======
->>>>>>> upstream/master
 import {
 	apiDelete,
 	apiFetch,
@@ -25,10 +21,7 @@ import {
 	sidecarFromFileToken,
 	splitSseRecords
 } from '#lib/utils/index.ts';
-<<<<<<< HEAD
-=======
 import { serverUrl } from '#lib/utils/server-config.ts';
->>>>>>> upstream/master
 
 export class ModelsService {
 	private static readonly SSE_RECONNECT_MS = 1000;
@@ -367,11 +360,7 @@ export class ModelsService {
 
 		while (!signal.aborted) {
 			try {
-<<<<<<< HEAD
-				const response = await fetch(withBase(API_MODELS.SSE), {
-=======
 				const response = await fetch(serverUrl(API_MODELS.SSE), {
->>>>>>> upstream/master
 					headers: getAuthHeaders(),
 					signal
 				});

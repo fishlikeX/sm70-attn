@@ -1,9 +1,6 @@
 <script lang="ts">
 	import { UI_DATA_ATTRS } from '#lib/constants/index.ts';
-<<<<<<< HEAD
-=======
 	import { hasPointerMoved } from '#lib/utils/index.ts';
->>>>>>> upstream/master
 	import type { Snippet } from 'svelte';
 
 	interface Props {

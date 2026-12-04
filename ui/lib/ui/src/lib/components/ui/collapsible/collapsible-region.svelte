@@ -1,10 +1,6 @@
 <script lang="ts">
-<<<<<<<< HEAD:ui/apps/chat/src/lib/components/app/misc/CollapsibleRegion.svelte
-	import { COLLAPSIBLE_TRANSITION_MS } from '#lib/constants/index.ts';
-========
 	import { cn } from '../utils';
 	import { COLLAPSIBLE_TRANSITION_MS } from '../../../constants';
->>>>>>>> upstream/master:ui/lib/ui/src/lib/components/ui/collapsible/collapsible-region.svelte
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 
@@ -15,15 +11,10 @@
 
 	let { children, class: className, open, ...restProps }: Props = $props();
 
-<<<<<<<< HEAD:ui/apps/chat/src/lib/components/app/misc/CollapsibleRegion.svelte
-	// rows stay mounted through the collapse transition so it can play; this is
-	// only the initial state, the effect below owns it afterwards
-========
 	// The body stays mounted through the collapse so it can play, and unmounts once
 	// it is over: a closed collapsible costs nothing, even while its content would
 	// re-render on every streamed token. This is only the initial state, the effect
 	// below owns it afterwards.
->>>>>>>> upstream/master:ui/lib/ui/src/lib/components/ui/collapsible/collapsible-region.svelte
 	// svelte-ignore state_referenced_locally
 	let contentMounted = $state(open);
 

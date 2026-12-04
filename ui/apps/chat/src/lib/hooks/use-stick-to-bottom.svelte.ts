@@ -26,8 +26,6 @@ const FAR_FROM_BOTTOM_PX = 240;
  * opening a preview), so it must not drag the viewport down with it.
  */
 const INTERACTION_GRACE_MS = 400;
-<<<<<<< HEAD
-=======
 /**
  * How fast a glide closes the distance to the bottom: the time constant of an
  * exponential ease, so it starts quickly and settles softly, and a target that
@@ -60,7 +58,6 @@ const GLIDE_SCROLL_KEYS: readonly string[] = [
 	'PageDown',
 	'PageUp'
 ];
->>>>>>> upstream/master
 /** Set on the scroller while the pin is its only scroll anchor. */
 const STICK_ATTRIBUTE = 'data-stick-to-bottom';
 const NATIVE_ANCHORING = typeof CSS !== 'undefined' && CSS.supports('overflow-anchor', 'none');
@@ -73,10 +70,6 @@ export class StickToBottom {
 	/** The reader is at the bottom, so new content should follow. */
 	stick = $state(true);
 
-<<<<<<< HEAD
-	private container: HTMLElement | undefined;
-	private enabled = true;
-=======
 	private cancelGlide = (event?: Event): void => {
 		if (this.glideFrame === null) return;
 
@@ -96,7 +89,6 @@ export class StickToBottom {
 	private enabled = true;
 	private glideFrame: number | null = null;
 	private glideSettleUntil = 0;
->>>>>>> upstream/master
 	private graceTimer: ReturnType<typeof setTimeout> | undefined;
 	private lastScrollHeight = 0;
 	private lastScrollTop = 0;
@@ -108,19 +100,12 @@ export class StickToBottom {
 	};
 	private native = false;
 	private observer: ResizeObserver | null = null;
-<<<<<<< HEAD
-
-=======
->>>>>>> upstream/master
 	// -Infinity, not 0: performance.now() starts at page load, so 0 would read
 	// as a press during the first moments after a refresh, when a chat lands
 	private pressedAt = -Infinity;
 
-<<<<<<< HEAD
-=======
 	private settleTimer: ReturnType<typeof setTimeout> | undefined;
 
->>>>>>> upstream/master
 	/**
 	 * Binds the scroller and the element whose growth should be followed.
 	 * `content` defaults to the scroller's first child, which is what a panel
@@ -155,12 +140,9 @@ export class StickToBottom {
 	}
 
 	detach(): void {
-<<<<<<< HEAD
-=======
 		this.stopGlide();
 		this.glideSettleUntil = 0;
 		clearTimeout(this.settleTimer);
->>>>>>> upstream/master
 		this.observer?.disconnect();
 		this.observer = null;
 		clearTimeout(this.graceTimer);
@@ -182,8 +164,6 @@ export class StickToBottom {
 		return () => observer.disconnect();
 	}
 
-<<<<<<< HEAD
-=======
 	/**
 	 * Carries the reader to the bottom with a short eased scroll, for the moment
 	 * a message is sent: the rows that land after this call slide into place
@@ -226,7 +206,6 @@ export class StickToBottom {
 		this.startGlide();
 	}
 
->>>>>>> upstream/master
 	/** Reader scrolls are the only thing that re-arms or stops following. */
 	handleScroll(): void {
 		this.measure();
@@ -259,16 +238,7 @@ export class StickToBottom {
 	 * window's own height is the room it really shows.
 	 */
 	private distanceFromBottom(el: HTMLElement): number {
-<<<<<<< HEAD
-		const shown =
-			el === document.documentElement
-				? Math.max(el.clientHeight, window.innerHeight)
-				: el.clientHeight;
-
-		return Math.max(0, el.scrollHeight - shown - el.scrollTop);
-=======
 		return Math.max(0, el.scrollHeight - this.shownHeight(el) - el.scrollTop);
->>>>>>> upstream/master
 	}
 
 	private follow(ignoreGrace = false): void {
@@ -276,8 +246,6 @@ export class StickToBottom {
 
 		if (!el) return;
 
-<<<<<<< HEAD
-=======
 		// a running glide reads the new bottom on its next frame
 		if (this.glideFrame !== null) return;
 
@@ -293,7 +261,6 @@ export class StickToBottom {
 			return;
 		}
 
->>>>>>> upstream/master
 		const pressedRecently =
 			!ignoreGrace && performance.now() - this.pressedAt < INTERACTION_GRACE_MS;
 		const atBottom = this.distanceFromBottom(el) <= AT_BOTTOM_PX;
@@ -330,8 +297,6 @@ export class StickToBottom {
 		const height = el.scrollHeight;
 		const distance = this.distanceFromBottom(el);
 
-<<<<<<< HEAD
-=======
 		// a glide is on its way to the bottom: its own steps are not the reader's
 		if (this.glideFrame !== null) {
 			this.lastScrollHeight = height;
@@ -340,7 +305,6 @@ export class StickToBottom {
 			return;
 		}
 
->>>>>>> upstream/master
 		this.atBottom = distance <= AT_BOTTOM_PX;
 		this.farFromBottom = distance > FAR_FROM_BOTTOM_PX;
 
@@ -355,15 +319,6 @@ export class StickToBottom {
 		this.syncAnchor();
 	}
 
-<<<<<<< HEAD
-	/** The pin anchors only while following, so a reader who scrolled up keeps their rows anchored. */
-	private syncAnchor(): void {
-		const pressedRecently = performance.now() - this.pressedAt < INTERACTION_GRACE_MS;
-
-		this.container?.toggleAttribute(
-			STICK_ATTRIBUTE,
-			this.native && this.enabled && this.stick && !pressedRecently
-=======
 	private shownHeight(el: HTMLElement): number {
 		return el === document.documentElement
 			? Math.max(el.clientHeight, window.innerHeight)
@@ -444,7 +399,6 @@ export class StickToBottom {
 		this.container?.toggleAttribute(
 			STICK_ATTRIBUTE,
 			this.native && this.enabled && this.stick && !pressedRecently && !gliding
->>>>>>> upstream/master
 		);
 	}
 }

@@ -16,12 +16,9 @@ if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
  *   DEMO_SERVER_ORIGIN  llama-server the UI proxies to (default: http://localhost:9931)
  *   DEMO_LLAMA_SERVER   llama-server binary started when none runs there (default: build/bin)
  *   DEMO_COLOR_SCHEME   light | dark (default: light)
-<<<<<<< HEAD
-=======
  *   DEMO_POLISH         0 for the plain screencast (default: the branded render, see polish.ts)
  *   DEMO_STORYBOOK      ui | chat: also start that Storybook (Llama UI's or Llama Chat's), for story demos
  *   DEMO_STORYBOOK_PORT port for it (default: 6007)
->>>>>>> upstream/master
  */
 
 // Playwright clears outputDir when a run starts, so concurrent recordings each get
@@ -35,13 +32,10 @@ const SERVER_PORT = Number(new URL(SERVER_ORIGIN).port || 80);
 const LLAMA_SERVER =
 	process.env.DEMO_LLAMA_SERVER ??
 	resolve(import.meta.dirname, '../../../../build/bin/llama-server');
-<<<<<<< HEAD
-=======
 const STORYBOOK = process.env.DEMO_STORYBOOK;
 
 // workers read it to open the stories
 process.env.DEMO_STORYBOOK_PORT ??= '6007';
->>>>>>> upstream/master
 
 export const VIEWPORT = { height: 900, width: 1440 };
 /** Device pixel ratio the demos render and record at. */
@@ -95,9 +89,6 @@ export default defineConfig({
 			reuseExistingServer: true,
 			timeout: 120000,
 			url: `http://localhost:${UI_PORT}`
-<<<<<<< HEAD
-		}
-=======
 		},
 		...(STORYBOOK
 			? [
@@ -110,7 +101,6 @@ export default defineConfig({
 					}
 				]
 			: [])
->>>>>>> upstream/master
 	],
 	workers: 1
 });

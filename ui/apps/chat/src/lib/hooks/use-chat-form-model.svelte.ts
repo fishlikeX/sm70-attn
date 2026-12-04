@@ -11,10 +11,7 @@
 import { conversationsStore, modelsStore, serverStore } from '#lib/stores/index.ts';
 import type { DatabaseMessage } from '#lib/types/database.js';
 import { getConversationModel } from '#lib/utils/index.ts';
-<<<<<<< HEAD
-=======
 import { getChatFormModelState } from '#lib/utils/model-selection.ts';
->>>>>>> upstream/master
 
 export function useChatFormModel() {
 	const isRouter = $derived(serverStore.isRouterMode);

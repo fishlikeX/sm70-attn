@@ -4,21 +4,10 @@
 // args-present check, JSON parse), plus the same path aliases - keeping
 // them here lets each parser stay focused on its own format quirks.
 
-<<<<<<< HEAD
-import {
-	FILE_PATH_SEPARATOR_REGEX,
-	TOOL_ARG_PATH_KEYS,
-	TOOL_ARG_STRING_FIELD_PATTERN_TEMPLATE
-} from '#lib/constants/index.ts';
-import { BuiltInTool } from '#lib/enums/index.ts';
-import type { AgenticSection } from '#lib/types/agentic.js';
-import { parsePartialJsonArgs } from '#lib/utils/parse-partial-json-args.ts';
-=======
 import { parsePartialJsonArgs } from '@ggml-org/llama-harness';
 import { TOOL_ARG_PATH_KEYS } from '#lib/constants/index.ts';
 import { BuiltInTool } from '#lib/enums/index.ts';
 import type { AgenticSection } from '#lib/types/agentic.js';
->>>>>>> upstream/master
 
 /**
  * Strict (final-state) JSON parser for a tool-args blob. Mirrors the

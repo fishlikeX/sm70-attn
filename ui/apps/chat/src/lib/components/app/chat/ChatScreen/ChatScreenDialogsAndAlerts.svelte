@@ -7,10 +7,7 @@
 		DialogFileUploadError
 	} from '#lib/components/app/index.ts';
 	import { ErrorDialogType } from '#lib/enums/index.ts';
-<<<<<<< HEAD
-=======
 	import { mediaGalleryStore } from '#lib/stores/index.ts';
->>>>>>> upstream/master
 
 	let {
 		activeErrorDialog,

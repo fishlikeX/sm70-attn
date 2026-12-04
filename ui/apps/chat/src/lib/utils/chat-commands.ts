@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-import { SET_WORKING_DIRECTORY_LABEL } from '#lib/constants/index.ts';
-=======
 import { CWD_COMMAND_NAME, SET_WORKING_DIRECTORY_LABEL } from '#lib/constants/index.ts';
->>>>>>> upstream/master
 import { ChatFormCommandAction } from '#lib/enums/index.ts';
 import type { ChatCommandsOptions, ChatFormCommand } from '#lib/types/index.ts';
 
@@ -20,24 +16,16 @@ export function getChatCommands(options: ChatCommandsOptions): ChatFormCommand[]
 			action: ChatFormCommandAction.PROMPT,
 			description: 'Insert an MCP prompt',
 			disabled: !options.hasPrompts(),
-<<<<<<< HEAD
-			name: 'prompt'
-=======
 			name: 'prompt',
 			takesArgument: true
->>>>>>> upstream/master
 		},
 		{
 			action: ChatFormCommandAction.CWD,
 			description: SET_WORKING_DIRECTORY_LABEL,
 			disabled: !options.hasCwdTools(),
 			keywords: ['current working directory'],
-<<<<<<< HEAD
-			name: 'cwd'
-=======
 			name: CWD_COMMAND_NAME,
 			takesArgument: true
->>>>>>> upstream/master
 		},
 		{
 			action: ChatFormCommandAction.MODEL,
@@ -47,12 +35,6 @@ export function getChatCommands(options: ChatCommandsOptions): ChatFormCommand[]
 		},
 		{
 			action: ChatFormCommandAction.COMPACT,
-<<<<<<< HEAD
-			description: 'Summarize the conversation to free up context',
-			disabled: !options.canCompact(),
-			keywords: ['summarize', 'context'],
-			name: 'compact'
-=======
 			description: 'Summarize to free up context',
 			disabled: !options.canCompact(),
 			keywords: ['summarize', 'context'],
@@ -64,7 +46,6 @@ export function getChatCommands(options: ChatCommandsOptions): ChatFormCommand[]
 			disabled: !options.canEditSystemMessage(),
 			keywords: ['system prompt', 'instructions'],
 			name: 'system-message'
->>>>>>> upstream/master
 		}
 	];
 }

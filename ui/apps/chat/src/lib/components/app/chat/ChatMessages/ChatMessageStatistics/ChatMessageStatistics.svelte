@@ -1,13 +1,5 @@
 <script lang="ts">
 	import * as Tooltip from '@ggml-org/llama-ui/ui/tooltip';
-<<<<<<< HEAD
-	import { BookOpenText, Clock, Gauge, Layers, Sparkles, WholeWord, Wrench } from '@lucide/svelte';
-	import { ChatMessageStatisticsBadge } from '#lib/components/app/index.ts';
-	import { DEFAULT_PERFORMANCE_TIME, MS_PER_SECOND } from '#lib/constants/index.ts';
-	import { ChatMessageStatisticsMode, ChatMessageStatsView } from '#lib/enums/index.ts';
-	import type { ChatMessageAgenticTimings } from '#lib/types/chat.js';
-	import { formatPerformanceTime } from '#lib/utils/index.ts';
-=======
 	import {
 		BookOpenText,
 		Clock,
@@ -24,7 +16,6 @@
 	import { useNow } from '#lib/hooks/use-now.svelte.ts';
 	import type { ChatMessageAgenticTimings } from '#lib/types/chat.js';
 	import { formatElapsedTime, formatPerformanceTime } from '#lib/utils/index.ts';
->>>>>>> upstream/master
 	import type { Component } from 'svelte';
 
 	interface Props {

@@ -1,12 +1,7 @@
 // Guards the MarkdownEditor contract beyond the chat form: which edits reach onChange,
-<<<<<<< HEAD
-// undo of a programmatic replace, props changed after mount, blocks the live preview
-// keeps raw or joins, the gap after a raw block, and selecting text in rendered blocks.
-=======
 // undo of a programmatic replace, the code block a typed fence opens, props changed after
 // mount, blocks the live preview keeps raw or joins, the gap after a raw block, and
 // selecting text in rendered blocks.
->>>>>>> upstream/master
 
 import { undo } from '@codemirror/commands';
 import { EditorView, type WidgetType } from '@codemirror/view';
@@ -14,10 +9,7 @@ import MarkdownEditor from '#lib/components/app/content/MarkdownEditor/MarkdownE
 import { SVG } from '#lib/constants/index.ts';
 import { tick } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
-<<<<<<< HEAD
-=======
 import { userEvent } from 'vitest/browser';
->>>>>>> upstream/master
 import { render } from 'vitest-browser-svelte';
 
 function editorIn(container: HTMLElement): EditorView {
@@ -73,8 +65,6 @@ describe('MarkdownEditor', () => {
 		expect(editor.state.doc.toString()).toBe('see @no');
 	});
 
-<<<<<<< HEAD
-=======
 	it('closes a code block as its opening fence is typed', async () => {
 		const onChange = vi.fn();
 		const screen = render(MarkdownEditor, { onChange, value: 'note\n' });
@@ -133,7 +123,6 @@ describe('MarkdownEditor', () => {
 		expect(editor.state.doc.toString()).toBe('note```');
 	});
 
->>>>>>> upstream/master
 	it('follows placeholder and label changes after mount', async () => {
 		const screen = render(MarkdownEditor, { placeholder: 'First', value: '' });
 		const editor = editorIn(screen.container);

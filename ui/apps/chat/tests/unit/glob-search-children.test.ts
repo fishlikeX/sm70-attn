@@ -122,8 +122,6 @@ describe('runGlobSearchWithChildren', () => {
 		expect(mockExecute).toHaveBeenCalledTimes(1);
 	});
 });
-<<<<<<< HEAD
-=======
 
 describe('runGlobSearchWithChildren with a relative path', () => {
 	it('lists the folder at the top of the scope before its deeper namesakes', async () => {
@@ -270,4 +268,3 @@ describe('runGlobSearchWithChildren edge cases', () => {
 		expect(res.error).toBe('boom');
 	});
 });
->>>>>>> upstream/master

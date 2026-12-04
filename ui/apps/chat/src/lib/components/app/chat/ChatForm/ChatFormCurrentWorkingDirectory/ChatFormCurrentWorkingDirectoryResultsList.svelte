@@ -2,11 +2,7 @@
 	import { cn } from '@ggml-org/llama-ui/utils';
 	import { Folder } from '@lucide/svelte';
 	import { UI_DATA_ATTRS } from '#lib/constants/index.ts';
-<<<<<<< HEAD
-	import { highlightMatch } from '#lib/utils/index.ts';
-=======
 	import { hasPointerMoved, highlightMatch } from '#lib/utils/index.ts';
->>>>>>> upstream/master
 	import { fly } from 'svelte/transition';
 
 	// Fly-in transition for the results list.

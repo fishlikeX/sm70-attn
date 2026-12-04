@@ -1,8 +1,5 @@
 <script lang="ts">
-<<<<<<< HEAD
-=======
 	import { Button } from '@ggml-org/llama-ui/ui/button';
->>>>>>> upstream/master
 	import { Checkbox } from '@ggml-org/llama-ui/ui/checkbox';
 	import { Input } from '@ggml-org/llama-ui/ui/input';
 	import { Label } from '@ggml-org/llama-ui/ui/label';
@@ -10,28 +7,18 @@
 	import * as Select from '@ggml-org/llama-ui/ui/select';
 	import { Textarea } from '@ggml-org/llama-ui/ui/textarea';
 	import { FlaskConical, RotateCcw } from '@lucide/svelte';
-<<<<<<< HEAD
-=======
 	import McpLogo from '#lib/components/app/mcp/McpLogo.svelte';
->>>>>>> upstream/master
 	import { SettingsChatParameterSourceIndicator } from '#lib/components/app/settings/index.ts';
 	import {
 		ICON_CLASS_DEFAULT,
 		ICON_CLASS_SM,
-<<<<<<< HEAD
-=======
 		MANAGE_MCP_SERVERS_LABEL,
->>>>>>> upstream/master
 		SETTING_CONFIG_INFO,
 		SETTINGS_KEYS
 	} from '#lib/constants/index.ts';
 	import { SettingsFieldType } from '#lib/enums/settings.enums.ts';
-<<<<<<< HEAD
-	import { modelsStore, serverStore, settingsStore } from '#lib/stores/index.ts';
-=======
 	import { useSettingsFieldDefaults } from '#lib/hooks/use-settings-field-defaults.svelte.ts';
 	import { settingsStore, uiStore } from '#lib/stores/index.ts';
->>>>>>> upstream/master
 	import { normalizeFloatingPoint } from '#lib/utils/precision.ts';
 	import type { Component } from 'svelte';
 
@@ -44,40 +31,8 @@
 
 	let { fields, localConfig, onConfigChange, onThemeChange }: Props = $props();
 
-<<<<<<< HEAD
-	// discover needs the hub metadata reads, and opens from the Models page, so both checkboxes
-	// are read-only while discover is on
-	let discoverOn = $derived(Boolean(localConfig[SETTINGS_KEYS.ENABLE_DISCOVER_MODELS]));
-
-	function isLockedField(key: string): boolean {
-		return (
-			discoverOn &&
-			(key === SETTINGS_KEYS.USE_HUGGING_FACE_HUB || key === SETTINGS_KEYS.SHOW_MODELS_MANAGER)
-		);
-	}
-
-	let currentModelParams = $derived.by(() => {
-		void modelsStore.props.cacheVersion;
-
-		if (serverStore.isRouterMode) {
-			const currentModelName = modelsStore.selectedModelName;
-
-			if (currentModelName) {
-				const currentModelProps = modelsStore.props.getModelProps(currentModelName);
-
-				return (currentModelProps?.default_generation_settings?.params ?? {}) as Record<
-					string,
-					unknown
-				>;
-			}
-		}
-
-		return (serverStore.defaultParams ?? {}) as Record<string, unknown>;
-	});
-=======
 	const fieldDefaults = useSettingsFieldDefaults(() => localConfig);
 	let currentModelParams = $derived(fieldDefaults.serverDefaults);
->>>>>>> upstream/master
 </script>
 
 {#each fields as field (field.key)}
@@ -157,11 +112,7 @@
 					class="min-h-40 w-full md:max-w-3xl"
 					id={field.key}
 					oninput={(e) => onConfigChange(field.key, e.currentTarget.value)}
-<<<<<<< HEAD
-					placeholder=""
-=======
 					placeholder={field.placeholder ?? ''}
->>>>>>> upstream/master
 					value={String(localConfig[field.key] ?? '')}
 				/>
 
@@ -327,11 +278,7 @@
 
 					<div class="space-y-1">
 						<label
-<<<<<<< HEAD
-							class="flex items-center gap-1.5 pt-1 pb-0.5 text-label leading-none {isLockedField(
-=======
 							class="flex items-center gap-1.5 pt-1 pb-0.5 text-label leading-none {fieldDefaults.isLocked(
->>>>>>> upstream/master
 								field.key
 							)
 								? 'cursor-default opacity-80'

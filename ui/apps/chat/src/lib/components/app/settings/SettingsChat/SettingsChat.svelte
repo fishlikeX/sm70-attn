@@ -9,24 +9,13 @@
 		SettingsChatToolsTab,
 		SettingsChatVoiceTab,
 		SettingsFooter,
-<<<<<<< HEAD
-=======
 		SettingsHuggingFaceAccount,
->>>>>>> upstream/master
 		SettingsResetButton
 	} from '#lib/components/app/settings/index.ts';
 	import {
 		NUMERIC_FIELDS,
 		POSITIVE_INTEGER_FIELDS,
 		SETTINGS_KEYS,
-<<<<<<< HEAD
-		SETTINGS_SECTION_SLUGS
-	} from '#lib/constants/index.ts';
-	import { ColorMode } from '#lib/enums/ui.enums.ts';
-	import { modelsStore, serverStore, settingsStore } from '#lib/stores/index.ts';
-	import type { SettingsSection, SettingsSectionTitle } from '#lib/types/index.ts';
-	import { applySurfaceTheme } from '#lib/utils/index.ts';
-=======
 		SETTINGS_SECTION_SLUGS,
 		settingsChatSections
 	} from '#lib/constants/index.ts';
@@ -35,7 +24,6 @@
 	import { deviceStore, modelsStore, serverStore, settingsStore } from '#lib/stores/index.ts';
 	import type { SettingsSection, SettingsSectionTitle } from '#lib/types/index.ts';
 	import { isSettingShownOn } from '#lib/utils/index.ts';
->>>>>>> upstream/master
 	import { setMode } from 'mode-watcher';
 	import { tick } from 'svelte';
 	import { fade } from 'svelte/transition';
@@ -88,14 +76,11 @@
 
 	let localConfig: SettingsConfigType = $state({ ...settingsStore.config });
 
-<<<<<<< HEAD
-=======
 	// a setting for another kind of device is left out
 	let sectionFields = $derived(
 		(currentSection.fields ?? []).filter((field) => isSettingShownOn(field, deviceStore.isMobile))
 	);
 
->>>>>>> upstream/master
 	// inputs hand back strings for numeric fields, so compare stringified values
 	let hasChanges = $derived.by(() => {
 		const saved = settingsStore.config;
@@ -134,9 +119,6 @@
 	function handleConfigChange(key: string, value: string | boolean) {
 		localConfig[key] = value;
 
-		// the surface theme previews at once, like the colour theme
-		if (key === SETTINGS_KEYS.SURFACE_THEME) applySurfaceTheme(value);
-
 		// discover needs the hub metadata reads: checking it turns the hub on,
 		// unchecking it turns the hub back off, so the checkbox never lies
 		if (key === SETTINGS_KEYS.ENABLE_DISCOVER_MODELS) {
@@ -151,7 +133,6 @@
 	function handleReset() {
 		localConfig = { ...settingsStore.config };
 		setMode(localConfig.theme as ColorMode);
-		applySurfaceTheme(localConfig[SETTINGS_KEYS.SURFACE_THEME]);
 		mobileHeader?.updateCarousel();
 	}
 
@@ -231,11 +212,7 @@
 						<SettingsChatImportExportTab />
 					{:else if currentSection.slug === SETTINGS_SECTION_SLUGS.VOICE && currentSection.fields}
 						<SettingsChatVoiceTab
-<<<<<<< HEAD
-							fields={currentSection.fields}
-=======
 							fields={sectionFields}
->>>>>>> upstream/master
 							{localConfig}
 							onConfigChange={handleConfigChange}
 						/>
@@ -249,11 +226,8 @@
 							/>
 
 							{#if currentSection.slug === SETTINGS_SECTION_SLUGS.GENERAL}
-<<<<<<< HEAD
-=======
 								<SettingsHuggingFaceAccount />
 
->>>>>>> upstream/master
 								<div class="flex justify-end gap-2">
 									<SettingsResetButton onReset={handleReset} />
 

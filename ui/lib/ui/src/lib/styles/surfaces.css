@@ -110,8 +110,6 @@
 	border-radius: var(--inset-group-radius);
 }
 
-<<<<<<< HEAD
-=======
 /* Inset list: a phone sheet's native-style list. `inset-list` is an inset group of rows;
    `inset-list-row` is a row, tappable as a whole, its icon outside the divider;
    `inset-list-row-body` holds the label and value, and its top border is the divider, which
@@ -198,7 +196,6 @@
 	}
 }
 
->>>>>>> upstream/master
 /* the row a sidebar list is on: the inset group's edge and shade around a tint. It keeps the
    row's own radius, and hover or press fills (bg-*) still paint over it */
 @utility selected-row-surface {

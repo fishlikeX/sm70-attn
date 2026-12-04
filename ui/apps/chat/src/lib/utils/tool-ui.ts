@@ -1,10 +1,6 @@
 import { TOOL_UI } from '#lib/constants/index.ts';
-<<<<<<< HEAD
-import type { ToolUiEntry } from '#lib/types/index.ts';
-=======
 import { ToolSource } from '#lib/enums/tools.enums.ts';
 import type { OpenAIToolDefinition, ToolEntry, ToolUiEntry } from '#lib/types/index.ts';
->>>>>>> upstream/master
 
 /**
  * Resolve the UI metadata (label + icon) for a server or browser tool by its
@@ -16,8 +12,6 @@ export function getToolUi(toolName: string | undefined): ToolUiEntry | null {
 
 	return (TOOL_UI as Record<string, ToolUiEntry>)[toolName] ?? null;
 }
-<<<<<<< HEAD
-=======
 
 /**
  * The name and icon a tool is listed with: built-in tools have friendlier ones than their
@@ -43,4 +37,3 @@ export function getToolArgNames(definition: OpenAIToolDefinition): string[] {
 
 	return properties ? Object.keys(properties) : [];
 }
->>>>>>> upstream/master

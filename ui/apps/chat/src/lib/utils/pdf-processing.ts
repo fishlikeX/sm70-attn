@@ -3,13 +3,9 @@
  * Handles PDF text extraction and image conversion in the browser
  */
 
-<<<<<<< HEAD
-import { MimeTypeApplication, MimeTypeImage } from '#lib/enums/index.ts';
-=======
 import { PDF_RENDERING } from '#lib/constants/index.ts';
 import { MimeTypeApplication, MimeTypeImage } from '#lib/enums/index.ts';
 import { clampPdfDpi, pdfDpiToScale } from '#lib/utils/pdf-dpi.ts';
->>>>>>> upstream/master
 import { browser } from '$app/env';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 

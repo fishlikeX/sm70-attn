@@ -11,15 +11,11 @@ import { ToolPermissionDecision } from '#lib/enums/index.ts';
 // direct imports between stores, not via the barrel, to avoid circular deps
 import { permissionsStore } from '#lib/stores/permissions.svelte.ts';
 import { toolsStore } from '#lib/stores/tools.svelte.ts';
-<<<<<<< HEAD
-import type { DatabaseMessageExtra, SteeringMessage } from '#lib/types/index.ts';
-=======
 import type {
 	DatabaseMessageExtra,
 	PendingPermissionRequest,
 	SteeringMessage
 } from '#lib/types/index.ts';
->>>>>>> upstream/master
 import { SvelteMap } from 'svelte/reactivity';
 
 export class AgenticGates {

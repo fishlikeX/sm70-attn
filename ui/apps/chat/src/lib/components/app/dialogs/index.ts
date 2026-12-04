@@ -146,8 +146,6 @@ export { default as DialogConversationDelete } from './DialogConversationDelete.
 export { default as DialogConversationRename } from './DialogConversationRename.svelte';
 
 /**
-<<<<<<< HEAD
-=======
  * **DialogConversationShare** - Share a conversation to Hugging Face
  *
  * Uploads a conversation, or its branch up to a message, to a dataset of the user's Hugging
@@ -158,7 +156,6 @@ export { default as DialogConversationRename } from './DialogConversationRename.
 export { default as DialogConversationShare } from './DialogConversationShare.svelte';
 
 /**
->>>>>>> upstream/master
  * **DialogGroup** - Name a new sidebar group, or rename one
  *
  * Opened through `uiStore.openGroupDialog()`, from the Recent heading's
@@ -429,8 +426,6 @@ export { default as DialogModelNotAvailable } from './DialogModelNotAvailable.sv
 export { default as DialogConversationSelection } from './DialogConversationSelection.svelte';
 
 /**
-<<<<<<< HEAD
-=======
  * **DialogSettingsImportPreview** - Review the settings diff before importing
  *
  * Alert dialog shown when a settings file is imported via drag-and-drop.
@@ -489,7 +484,6 @@ export { default as DialogImportConversationPreview } from './DialogImportConver
 export { default as DialogImportConversationsResult } from './DialogImportConversationsResult.svelte';
 
 /**
->>>>>>> upstream/master
  * **DialogMcpResourcesBrowser** - MCP resources browser dialog
  *
  * Dialog for browsing and attaching MCP resources to chat context.
@@ -567,8 +561,6 @@ export { default as DialogMermaidPreview } from './DialogMermaidPreview.svelte';
 
 /** **DialogDiscoverModels** - shell for the Hugging Face model discovery view. */
 export { default as DialogDiscoverModels } from './DialogDiscoverModels.svelte';
-<<<<<<< HEAD
-=======
 
 /**
  * **DialogSystemMessageEdit** - Edit the conversation's system message
@@ -577,4 +569,3 @@ export { default as DialogDiscoverModels } from './DialogDiscoverModels.svelte';
  * in the chat form.
  */
 export { default as DialogSystemMessageEdit } from './DialogSystemMessageEdit.svelte';
->>>>>>> upstream/master

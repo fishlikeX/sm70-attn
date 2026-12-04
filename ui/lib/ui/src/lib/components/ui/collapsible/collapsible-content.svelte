@@ -1,12 +1,4 @@
 <script lang="ts">
-<<<<<<< HEAD
-	import { Collapsible as CollapsiblePrimitive } from 'bits-ui';
-
-	let { ref = $bindable(null), ...restProps }: CollapsiblePrimitive.ContentProps = $props();
-</script>
-
-<CollapsiblePrimitive.Content bind:ref data-slot="collapsible-content" {...restProps} />
-=======
 	import CollapsibleRegion from './collapsible-region.svelte';
 	import { Collapsible as CollapsiblePrimitive } from 'bits-ui';
 
@@ -25,4 +17,3 @@
 		</CollapsibleRegion>
 	{/snippet}
 </CollapsiblePrimitive.Content>
->>>>>>> upstream/master

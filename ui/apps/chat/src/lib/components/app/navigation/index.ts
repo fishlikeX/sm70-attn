@@ -180,11 +180,6 @@ export { default as SidebarNavigationSelectionBar } from './SidebarNavigation/Si
 export { default as SidebarNavigationConversationList } from './SidebarNavigation/SidebarNavigationConversationList.svelte';
 export { default as SidebarNavigationActions } from './SidebarNavigation/SidebarNavigationActions.svelte';
 
-<<<<<<< HEAD
-/** The sidebar's footer: Models, MCP and Settings in a group inset in the sidebar. */
-export { default as SidebarNavigationFooter } from './SidebarNavigation/SidebarNavigationFooter.svelte';
-
-=======
 /** The sidebar's footer: Models and Settings in a group inset in the sidebar. */
 export { default as SidebarNavigationFooter } from './SidebarNavigation/SidebarNavigationFooter.svelte';
 
@@ -209,7 +204,6 @@ export { default as SidebarNavigationFooter } from './SidebarNavigation/SidebarN
  */
 export { default as ConversationActions } from './ConversationActions.svelte';
 
->>>>>>> upstream/master
 /**
  * **SidebarNavigationSearchResults** - Filtered conversation list for search.
  *

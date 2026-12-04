@@ -13,12 +13,8 @@
 	import {
 		LOCAL_BACKEND_ID,
 		type ModalityKey,
-<<<<<<< HEAD
-		MODELS_TABLE_GROUP_LABELS
-=======
 		MODELS_TABLE_GROUP_LABELS,
 		OPEN_OVERLAY_SELECTOR
->>>>>>> upstream/master
 	} from '#lib/constants/index.ts';
 	import { ModelCapability, ModelsTableGroupKind } from '#lib/enums/index.ts';
 	import { modelsStore, uiStore } from '#lib/stores/index.ts';
@@ -174,17 +170,6 @@
 		void uiStore.closeModelsManager();
 	}
 
-<<<<<<< HEAD
-	/** Overlays that handle their own Escape, so the page leaves them alone. */
-	const OPEN_OVERLAY_SELECTOR = [
-		'[role="dialog"][data-state="open"]',
-		'[role="alertdialog"][data-state="open"]',
-		'[role="menu"][data-state="open"]',
-		'[role="listbox"][data-state="open"]'
-	].join(', ');
-
-=======
->>>>>>> upstream/master
 	// Escape steps back the way the dialog's did: the pane's drawer closes itself, then
 	// the next Escape leaves the page
 	function handleKeydown(event: KeyboardEvent): void {

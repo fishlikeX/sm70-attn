@@ -1,5 +1,3 @@
-<<<<<<< HEAD
-=======
 const SVG_VIEWBOX_ATTR = 'viewBox';
 const SVG_CSS_DPI = 96;
 const SVG_DIMENSION_PATTERN = /^\s*(\d*\.?\d+)\s*(px|in|cm|mm|pt|pc)?\s*$/;
@@ -41,7 +39,6 @@ function ensureSvgViewBox(svg: SVGSVGElement): void {
 	if (width && height) svg.setAttribute(SVG_VIEWBOX_ATTR, `0 0 ${width} ${height}`);
 }
 
->>>>>>> upstream/master
 /**
  * Mounts svg markup inside an open shadow root on the host element.
  * The shadow boundary scopes the svg <style> and its animations to the host,
@@ -52,11 +49,8 @@ export function mountSvgShadow(host: HTMLElement, markup: string, style: string)
 	const root = host.shadowRoot ?? host.attachShadow({ mode: 'open' });
 
 	root.innerHTML = markup ? `<style>${style}</style>${markup}` : '';
-<<<<<<< HEAD
-=======
 
 	const svg = root.querySelector('svg');
 
 	if (svg) ensureSvgViewBox(svg);
->>>>>>> upstream/master
 }

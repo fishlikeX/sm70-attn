@@ -3,8 +3,6 @@
 		useChatFormPickers,
 		type UseChatFormPickersReturn
 	} from '#lib/hooks/use-chat-form-pickers.svelte.ts';
-<<<<<<< HEAD
-=======
 
 	interface Props {
 		cwd?: string | null;
@@ -12,7 +10,6 @@
 	}
 
 	let { cwd = null, serverHome = null }: Props = $props();
->>>>>>> upstream/master
 
 	let value = $state('');
 	let caretOffset = $state(0);
@@ -20,11 +17,8 @@
 
 	const pickers = useChatFormPickers({
 		canCompact: () => true,
-<<<<<<< HEAD
-=======
 		canEditSystemMessage: () => true,
 		editsCwdInline: () => true,
->>>>>>> upstream/master
 		focusInput: () => {},
 		getCaretOffset: () => caretOffset,
 		getCwd: () => cwd,
@@ -37,12 +31,9 @@
 		onCompact: () => {
 			calls.push('onCompact');
 		},
-<<<<<<< HEAD
-=======
 		onSystemMessage: () => {
 			calls.push('onSystemMessage');
 		},
->>>>>>> upstream/master
 		openModelSelector: () => {
 			calls.push('openModelSelector');
 		},

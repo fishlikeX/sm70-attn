@@ -47,8 +47,6 @@ class Trace {
 		this.push({ content: '', role: 'system', type: 'root' });
 	}
 
-<<<<<<< HEAD
-=======
 	/** An assistant turn whose tool call was stopped mid-stream: cut-off arguments and no result. */
 	stoppedTool(name: string, cutArguments: string, content = ''): this {
 		const id = uuid(this.name, `call-${this.calls++}`).replaceAll('-', '');
@@ -60,7 +58,6 @@ class Trace {
 		});
 	}
 
->>>>>>> upstream/master
 	toJsonl(): string {
 		const last = this.messages.at(-1)!;
 		const session = {
@@ -344,8 +341,6 @@ function diagrams(): Trace {
 	return trace;
 }
 
-<<<<<<< HEAD
-=======
 /** A chat whose last tool call was stopped while its arguments were still streaming. */
 function stoppedToolCall(): Trace {
 	const trace = new Trace('Smoke test for the slides page');
@@ -372,17 +367,12 @@ function stoppedToolCall(): Trace {
 	return trace;
 }
 
->>>>>>> upstream/master
 /** Built-in traces, by name. */
 export const DEMO_TRACES: Record<string, () => Trace> = {
 	'agentic-debugging': agenticDebugging,
 	diagrams,
-<<<<<<< HEAD
-	'long-chat': longChat
-=======
 	'long-chat': longChat,
 	'stopped-tool-call': stoppedToolCall
->>>>>>> upstream/master
 };
 
 export function generateTrace(name: string): null | string {

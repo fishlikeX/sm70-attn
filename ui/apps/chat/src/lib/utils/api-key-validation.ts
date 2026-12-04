@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-import { withBase } from './base-path';
-=======
 import { serverUrl } from './server-config';
->>>>>>> upstream/master
 import { error } from '@sveltejs/kit';
 import { HEADERS } from '#lib/constants/index.ts';
 import { MimeTypeApplication } from '#lib/enums/index.ts';
@@ -32,11 +28,7 @@ export async function validateApiKey(fetch: typeof globalThis.fetch): Promise<vo
 			headers[HEADERS.AUTHORIZATION] = `${HEADERS.BEARER}${apiKey}`;
 		}
 
-<<<<<<< HEAD
-		const response = await fetch(withBase('/props'), { headers });
-=======
 		const response = await fetch(serverUrl('/props'), { headers });
->>>>>>> upstream/master
 
 		if (!response.ok) {
 			if (response.status === 401 || response.status === 403) {

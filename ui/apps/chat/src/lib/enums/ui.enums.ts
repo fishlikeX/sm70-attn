@@ -1,13 +1,4 @@
 export { ColorMode, MouseButton, PointerType, TooltipSide } from '@ggml-org/llama-ui/enums';
-<<<<<<< HEAD
-
-/** The light surface theme: Paper (white panels on a faint grey page) or Matte (grey glass on white). */
-export enum SurfaceTheme {
-	MATTE = 'matte',
-	PAPER = 'paper'
-}
-=======
->>>>>>> upstream/master
 
 /**
  * ScrollCarousel arrow placement.

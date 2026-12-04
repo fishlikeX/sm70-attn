@@ -6,9 +6,6 @@
  * DB access and store refreshes stay in conversationsStore.
  */
 
-<<<<<<< HEAD
-import { EXPORT_CONV, NEWLINE, ZIP_MAGIC } from '#lib/constants/index.ts';
-=======
 import {
 	BACKUP_ARCHIVE_NAME,
 	EXPORT_CONV,
@@ -16,17 +13,13 @@ import {
 	SETTINGS_ARCHIVE_ENTRY,
 	ZIP_MAGIC
 } from '#lib/constants/index.ts';
->>>>>>> upstream/master
 import {
 	FileExtensionText,
 	MimeTypeApplication,
 	MimeTypeText,
 	SessionRecordType
 } from '#lib/enums/index.ts';
-<<<<<<< HEAD
-=======
 import type { SettingsExportType } from '#lib/types/index.ts';
->>>>>>> upstream/master
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 
 export class ConversationTransferService {

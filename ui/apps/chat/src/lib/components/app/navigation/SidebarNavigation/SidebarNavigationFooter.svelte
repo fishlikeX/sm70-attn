@@ -2,24 +2,13 @@
 	import SidebarNavigationActions from './SidebarNavigationActions.svelte';
 	import { SIDEBAR_FOOTER_ITEMS } from '#lib/constants/index.ts';
 	import type { SidebarAction } from '#lib/enums/index.ts';
-<<<<<<< HEAD
-=======
 	import { uiStore } from '#lib/stores/index.ts';
->>>>>>> upstream/master
 
 	interface Props {
 		onAction?: (action: SidebarAction) => void;
 	}
 
 	let { onAction }: Props = $props();
-<<<<<<< HEAD
-</script>
-
-<!-- the footer: managing the app around the chats, a group inset in the sidebar, its rows
-     rounded concentric with it (see the nested surfaces in app.css) -->
-<SidebarNavigationActions
-	class="inset-group-surface mx-2 mb-2 p-(--surface-group-padding)"
-=======
 
 	// a lone row needs no group around it
 	let isGrouped = $derived(
@@ -32,7 +21,6 @@
      on the sidebar as the top actions do -->
 <SidebarNavigationActions
 	class={isGrouped ? 'inset-group-surface mx-2 mb-2 p-(--surface-group-padding)' : 'mb-2 px-2'}
->>>>>>> upstream/master
 	items={SIDEBAR_FOOTER_ITEMS}
 	{onAction}
 />

@@ -153,11 +153,7 @@ export async function parseFilesToMessageExtras(
 				if (shouldProcessAsImages) {
 					// Process PDF as images (only for vision models)
 					try {
-<<<<<<< HEAD
-						const images = await convertPDFToImage(file.file);
-=======
 						const images = await convertPDFToImage(file.file, clampPdfDpi(currentConfig.pdfDpi));
->>>>>>> upstream/master
 						// kept for the preview's Text view; the model only receives the images
 						const content = file.textContent ?? (await convertPDFToText(file.file).catch(() => ''));
 

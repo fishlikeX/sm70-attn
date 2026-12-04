@@ -22,11 +22,7 @@
 		MessageType
 	} from '#lib/enums/index.ts';
 	import { DatabaseService } from '#lib/services/database.service.ts';
-<<<<<<< HEAD
-	import { chatStore, conversationsStore, deviceStore } from '#lib/stores/index.ts';
-=======
 	import { chatStore, conversationsStore, deviceStore, uiStore } from '#lib/stores/index.ts';
->>>>>>> upstream/master
 	import type {
 		ChatMessageActions,
 		ChatMessageDeletionInfo,
@@ -202,10 +198,7 @@
 		setShowForkDialog: (show: boolean) => {
 			showForkDialog = show;
 		},
-<<<<<<< HEAD
-=======
 		share: HUGGING_FACE_ENABLED ? handleShare : undefined,
->>>>>>> upstream/master
 		get showDeleteDialog() {
 			return showDeleteDialog;
 		},

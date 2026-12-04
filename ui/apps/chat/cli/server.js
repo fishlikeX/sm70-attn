@@ -11,11 +11,7 @@
 
 import { spawn } from 'node:child_process';
 import { createReadStream, readFileSync } from 'node:fs';
-<<<<<<< HEAD
-import { cp, readdir, stat } from 'node:fs/promises';
-=======
 import { cp, readdir, stat, writeFile } from 'node:fs/promises';
->>>>>>> upstream/master
 import http from 'node:http';
 import { extname, isAbsolute, join, normalize, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,13 +25,9 @@ export const DEFAULTS = Object.freeze({
 	// the folder `build` writes to, in the current directory
 	out: 'llama-chat',
 	// fixed, so the origin, and the chats the browser stores under it, stay the same between runs
-<<<<<<< HEAD
-	port: 3000
-=======
 	port: 3000,
 	// llama-server's own default port, on the host the app is opened from, when no --server
 	serverPort: 9931
->>>>>>> upstream/master
 });
 
 // The same caching llama-server applies to the UI it embeds (tools/server/server-http.cpp):
@@ -46,16 +38,11 @@ const NO_CACHE = new Set([
 	'/sw.js',
 	'/manifest.webmanifest',
 	'/_app/version.json',
-<<<<<<< HEAD
-	'/build.json'
-]);
-=======
 	'/build.json',
 	'/config.json'
 ]);
 // the file next to index.html that tells the app where llama-server is
 const CONFIG_PATH = '/config.json';
->>>>>>> upstream/master
 const CACHE_IMMUTABLE = 'public, max-age=31536000, immutable';
 const CACHE_REVALIDATE = 'no-cache';
 /** @type {Record<string, string>} */
@@ -86,12 +73,6 @@ export const USAGE = `Usage: llama-chat [options]
        llama-chat build [--out <dir>] [--force]
 
 Serves Llama Chat on localhost as static files, or, with build, writes them to
-<<<<<<< HEAD
-a folder for any HTTP server. The browser talks to llama-server directly: start
-it with --cors-origins set to this page's address when it restricts origins.
-
-Options:
-=======
 a folder for any HTTP server. The browser talks to llama-server directly: name
 it with --server, and start it with --cors-origins set to this page's address
 when it restricts origins.
@@ -100,7 +81,6 @@ Options:
   --server <url>   the llama-server the app talks to, e.g. http://localhost:8080
                    (default: port ${DEFAULTS.serverPort} of the host the page is opened on;
                    for build: the address the app is served on)
->>>>>>> upstream/master
   --port <n>       port to listen on (default: ${DEFAULTS.port})
   --host <addr>    address to listen on, 0.0.0.0 for the LAN (default: ${DEFAULTS.host})
   --open           open the browser once it listens (default)
@@ -114,14 +94,9 @@ Build options:
 
 Examples:
   npx @ggml-org/llama-chat
-<<<<<<< HEAD
-  npx @ggml-org/llama-chat --host 0.0.0.0 --port 3000 --no-open
-  npx @ggml-org/llama-chat build --out ./public`;
-=======
   npx @ggml-org/llama-chat --server http://localhost:8080
   npx @ggml-org/llama-chat --host 0.0.0.0 --port 3000 --no-open
   npx @ggml-org/llama-chat build --out ./public --server https://llm.example.com`;
->>>>>>> upstream/master
 
 /** The version in this package's package.json. */
 export function packageVersion() {
@@ -132,11 +107,7 @@ export function packageVersion() {
  * Reads the command line. No verb serves the app, `start` means the same, and `build` writes it
  * to a folder.
  * @param {string[]} argv the arguments after the command
-<<<<<<< HEAD
- * @returns {{ command: 'build' | 'serve', force: boolean, help: boolean, host: string, open: boolean, out: string, port: number, version: boolean }}
-=======
  * @returns {{ command: 'build' | 'serve', force: boolean, help: boolean, host: string, open: boolean, out: string, port: number, server: string, version: boolean }}
->>>>>>> upstream/master
  */
 export function parseCliArgs(argv) {
 	const { positionals, values } = parseArgs({
@@ -150,10 +121,7 @@ export function parseCliArgs(argv) {
 			open: { type: 'boolean' },
 			out: { type: 'string' },
 			port: { type: 'string' },
-<<<<<<< HEAD
-=======
 			server: { type: 'string' },
->>>>>>> upstream/master
 			version: { short: 'v', type: 'boolean' }
 		},
 		strict: true
@@ -181,8 +149,6 @@ export function parseCliArgs(argv) {
 		throw new Error(`invalid --port: ${values.port}`);
 	}
 
-<<<<<<< HEAD
-=======
 	let server = '';
 
 	if (values.server !== undefined) {
@@ -201,7 +167,6 @@ export function parseCliArgs(argv) {
 		server = `${parsed.origin}${parsed.pathname.replace(/\/+$/, '')}`;
 	}
 
->>>>>>> upstream/master
 	return {
 		command,
 		force: values.force ?? false,
@@ -210,10 +175,7 @@ export function parseCliArgs(argv) {
 		open: values.open ?? true,
 		out: values.out ?? DEFAULTS.out,
 		port,
-<<<<<<< HEAD
-=======
 		server,
->>>>>>> upstream/master
 		version: values.version ?? false
 	};
 }
@@ -292,12 +254,6 @@ function sendError(res, status, message) {
 }
 
 /**
-<<<<<<< HEAD
- * The HTTP server: the files of `dist`, read-only.
- * @param {{ distDir?: string }} [options]
- */
-export function createChatServer({ distDir = DIST_DIR } = {}) {
-=======
  * The app's config.json for a llama-server at `server`.
  * @param {string} server
  */
@@ -322,7 +278,6 @@ function defaultServer(req) {
  * @param {{ distDir?: string, server?: string }} [options]
  */
 export function createChatServer({ distDir = DIST_DIR, server = '' } = {}) {
->>>>>>> upstream/master
 	const root = normalize(distDir);
 
 	return http.createServer(async (req, res) => {
@@ -335,8 +290,6 @@ export function createChatServer({ distDir = DIST_DIR, server = '' } = {}) {
 			return;
 		}
 
-<<<<<<< HEAD
-=======
 		if (pathname === CONFIG_PATH) {
 			const body = configJson(server || defaultServer(req));
 
@@ -350,7 +303,6 @@ export function createChatServer({ distDir = DIST_DIR, server = '' } = {}) {
 			return;
 		}
 
->>>>>>> upstream/master
 		const file = resolveStatic(root, pathname);
 		const stats = file ? await stat(file).catch(() => null) : null;
 
@@ -367,18 +319,11 @@ export function createChatServer({ distDir = DIST_DIR, server = '' } = {}) {
 /**
  * Writes the app to a folder: the files of `dist` without source maps, ready for any static
  * file server. Refuses a folder that is not empty unless `force` is set, and a folder in `dist`.
-<<<<<<< HEAD
- * @param {{ distDir?: string, force?: boolean, out: string }} options
- * @returns {Promise<string>} the absolute path of the folder
- */
-export async function buildStatic({ distDir = DIST_DIR, force = false, out }) {
-=======
  * With `server`, its config.json names that llama-server.
  * @param {{ distDir?: string, force?: boolean, out: string, server?: string }} options
  * @returns {Promise<string>} the absolute path of the folder
  */
 export async function buildStatic({ distDir = DIST_DIR, force = false, out, server = '' }) {
->>>>>>> upstream/master
 	const source = resolve(distDir);
 	const target = resolve(out);
 	const inside = relative(source, target);
@@ -395,11 +340,8 @@ export async function buildStatic({ distDir = DIST_DIR, force = false, out, serv
 
 	await cp(source, target, { filter: (file) => !file.endsWith('.map'), recursive: true });
 
-<<<<<<< HEAD
-=======
 	if (server) await writeFile(join(target, CONFIG_PATH), configJson(server));
 
->>>>>>> upstream/master
 	return target;
 }
 
@@ -463,15 +405,11 @@ export async function main(argv) {
 
 	if (options.command === 'build') {
 		try {
-<<<<<<< HEAD
-			const target = await buildStatic({ force: options.force, out: options.out });
-=======
 			const target = await buildStatic({
 				force: options.force,
 				out: options.out,
 				server: options.server
 			});
->>>>>>> upstream/master
 			const shown = relative(process.cwd(), target) || '.';
 
 			console.log(`Llama Chat ${packageVersion()} written to ${target}`);
@@ -484,11 +422,7 @@ export async function main(argv) {
 		return;
 	}
 
-<<<<<<< HEAD
-	const server = createChatServer();
-=======
 	const server = createChatServer({ server: options.server });
->>>>>>> upstream/master
 
 	return new Promise((resolve) => {
 		server.on('error', (error) => {
@@ -509,14 +443,11 @@ export async function main(argv) {
 			const url = `http://${shown.includes(':') ? `[${shown}]` : shown}:${address.port}/`;
 
 			console.log(`Llama Chat ${packageVersion()} on ${url}`);
-<<<<<<< HEAD
-=======
 
 			console.log(
 				`Talking to llama-server on ${options.server || `port ${DEFAULTS.serverPort}, pick another with --server`}`
 			);
 
->>>>>>> upstream/master
 			console.log(
 				`If llama-server restricts origins (tools or MCP on), start it with --cors-origins ${url.slice(0, -1)}`
 			);

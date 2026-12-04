@@ -38,8 +38,6 @@
 			</div>
 		</StateGalleryItem>
 
-<<<<<<< HEAD
-=======
 		<StateGalleryItem label="inset-list" note="a sheet's native-style list">
 			<!-- inside a float panel, with the sheet's rounder group radius, as a drawer sets it -->
 			<div
@@ -61,7 +59,6 @@
 			</div>
 		</StateGalleryItem>
 
->>>>>>> upstream/master
 		<StateGalleryItem label="matte-float" note="menus, popovers, dialogs">
 			<div class="matte-float h-28 rounded-xl border"></div>
 		</StateGalleryItem>

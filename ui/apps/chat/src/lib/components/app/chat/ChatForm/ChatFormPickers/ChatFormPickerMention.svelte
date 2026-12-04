@@ -4,16 +4,12 @@
 	import { File, Folder } from '@lucide/svelte';
 	import { ChatFormPickerList, ChatFormPickerListItem } from '#lib/components/app/chat/index.ts';
 	import HighlightedMatch from '#lib/components/app/forms/HighlightedMatch.svelte';
-<<<<<<< HEAD
-	import { FILE_GLOB_SEARCH_PICKERS, HOME_TILDE, SEARCH } from '#lib/constants/index.ts';
-=======
 	import {
 		CHAT_FORM_PATH_PICKER_WIDTH_CLASS,
 		FILE_GLOB_SEARCH_PICKERS,
 		HOME_TILDE,
 		SEARCH
 	} from '#lib/constants/index.ts';
->>>>>>> upstream/master
 	import {
 		BuiltInTool,
 		FileMentionEntryType,
@@ -225,11 +221,7 @@
 
 	<Popover.Content
 		align="start"
-<<<<<<< HEAD
-		class={['w-[var(--bits-popover-anchor-width)] max-w-none rounded-xl p-0', className]}
-=======
 		class={[CHAT_FORM_PATH_PICKER_WIDTH_CLASS, 'rounded-xl p-0', className]}
->>>>>>> upstream/master
 		{customAnchor}
 		onCloseAutoFocus={(event) => event.preventDefault()}
 		onOpenAutoFocus={(event) => event.preventDefault()}

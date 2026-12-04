@@ -27,11 +27,7 @@
 	let chatTemplateOpen = $state(false);
 </script>
 
-<<<<<<< HEAD
-{#if description}
-=======
 {#if description && !compact}
->>>>>>> upstream/master
 	<p class="text-body-sm text-muted-foreground">{description}</p>
 {/if}
 

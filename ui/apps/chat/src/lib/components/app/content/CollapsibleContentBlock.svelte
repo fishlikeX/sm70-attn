@@ -2,10 +2,6 @@
 	import * as Collapsible from '@ggml-org/llama-ui/ui/collapsible';
 	import { cn } from '@ggml-org/llama-ui/utils';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
-<<<<<<< HEAD
-	import CollapsibleRegion from '#lib/components/app/misc/CollapsibleRegion.svelte';
-=======
->>>>>>> upstream/master
 	import { ICON_CLASS_DEFAULT } from '#lib/constants/index.ts';
 	import type { Snippet } from 'svelte';
 	import type { Component } from 'svelte';
@@ -35,8 +31,6 @@
 		 * message width on its own.
 		 */
 		flushBody?: boolean;
-<<<<<<< HEAD
-=======
 		/** Shown at the end of the header row, before the chevron. */
 		trailing?: Snippet;
 		/** Shown right after the title, e.g. a live timer. */
@@ -48,7 +42,6 @@
 		 * it streams never moves the chevron or the trailing content.
 		 */
 		pinnedChevron?: boolean;
->>>>>>> upstream/master
 		onToggle?: () => void;
 		children: Snippet;
 	}
@@ -63,19 +56,13 @@
 		iconUrl = null,
 		onToggle,
 		open = $bindable(false),
-<<<<<<< HEAD
-=======
 		pinnedChevron = false,
->>>>>>> upstream/master
 		shimmerTitle = false,
 		subtitle,
 		title = '',
 		titleSnippet,
-<<<<<<< HEAD
-=======
 		titleSuffix,
 		trailing,
->>>>>>> upstream/master
 		variant = 'default'
 	}: Props = $props();
 
@@ -118,8 +105,6 @@
 	<span aria-hidden="true" class="h-px min-w-4 flex-1 bg-current opacity-25"></span>
 {/snippet}
 
-<<<<<<< HEAD
-=======
 <!-- Pinned, it is always visible and points right until open; otherwise it
      appears on hover and flips. -->
 {#snippet chevron()}
@@ -136,7 +121,6 @@
 	/>
 {/snippet}
 
->>>>>>> upstream/master
 {#snippet toggleTitle(layoutClass: string)}
 	<span
 		class={cn(
@@ -155,8 +139,6 @@
 	{#if subtitle}
 		<span class="text-caption italic text-muted-foreground/70">{subtitle}</span>
 	{/if}
-<<<<<<< HEAD
-=======
 
 	{#if shimmerTitle}
 		<!-- the shimmer is the only sign that this is still running -->
@@ -166,7 +148,6 @@
 	{#if titleSuffix}
 		<span class="shrink-0 text-body-sm empty:hidden">{@render titleSuffix()}</span>
 	{/if}
->>>>>>> upstream/master
 {/snippet}
 
 <Collapsible.Root
@@ -196,29 +177,17 @@
 				'py-1.5 pr-1'
 			)}
 		>
-<<<<<<< HEAD
-			<div class="flex min-w-0 items-start gap-2 text-muted-foreground">
-=======
 			<div
 				class={cn(
 					'flex min-w-0 items-start gap-2 text-muted-foreground',
 					pinnedChevron && 'flex-1'
 				)}
 			>
->>>>>>> upstream/master
 				{@render toggleIcon('mt-0.75')}
 
 				{@render toggleTitle('overflow-x-auto text-body-sm')}
 			</div>
 
-<<<<<<< HEAD
-			<ChevronDown
-				class={cn(
-					'size-4 shrink-0 text-muted-foreground/60 transition-all duration-150 ease-out opacity-0 group-hover/collapsible:opacity-100 mt-0.75',
-					open && 'rotate-180'
-				)}
-			/>
-=======
 			{#if trailing}
 				<div class="ml-auto flex shrink-0 items-center">
 					{@render trailing()}
@@ -226,32 +195,12 @@
 			{/if}
 
 			{@render chevron()}
->>>>>>> upstream/master
 
 			<span class="sr-only">Toggle content</span>
 		</Collapsible.Trigger>
 	{/if}
 
 	{#if collapsible}
-<<<<<<< HEAD
-		<!-- Content is force-mounted so the trigger keeps a real `aria-controls` target;
-		     the region owns opening and closing. It animates the height instead of
-		     snapping it, and unmounts the body once the collapse is over - a closed
-		     block still costs nothing, which matters while tokens stream past it. -->
-		<Collapsible.Content forceMount>
-			<CollapsibleRegion {open}>
-				<div class="pl-1.5 grid min-w-0" style="min-height: var(--min-message-height);">
-					<div
-						class={cn(
-							'min-w-0 pb-2 my-2',
-							!flushBody && 'border-l border-muted-foreground/20 pl-4'
-						)}
-					>
-						{@render children()}
-					</div>
-				</div>
-			</CollapsibleRegion>
-=======
 		<!-- The body unmounts once the collapse is over, so a closed block costs
 		     nothing while tokens stream past it. -->
 		<Collapsible.Content>
@@ -263,7 +212,6 @@
 					{@render children()}
 				</div>
 			</div>
->>>>>>> upstream/master
 		</Collapsible.Content>
 	{/if}
 </Collapsible.Root>

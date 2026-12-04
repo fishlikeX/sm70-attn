@@ -48,8 +48,6 @@
 			<ChatMessageStatistics {...stats} {agenticTimings} hideSummary />
 		</StateGalleryItem>
 
-<<<<<<< HEAD
-=======
 		<StateGalleryItem label="Agentic task time" note="generation view, whole reply">
 			<ChatMessageStatistics
 				{...stats}
@@ -67,7 +65,6 @@
 			/>
 		</StateGalleryItem>
 
->>>>>>> upstream/master
 		<StateGalleryItem label="Generation only">
 			<ChatMessageStatistics {...stats} mode={ChatMessageStatisticsMode.GENERATION} />
 		</StateGalleryItem>

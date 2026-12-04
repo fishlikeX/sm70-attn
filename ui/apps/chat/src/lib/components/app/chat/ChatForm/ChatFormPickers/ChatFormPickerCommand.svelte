@@ -4,10 +4,6 @@
 		ChatFormPickerListItem,
 		ChatFormPickerPopover
 	} from '#lib/components/app/chat/index.ts';
-<<<<<<< HEAD
-	import { CHAT_FORM_COMMAND_ICONS } from '#lib/constants/index.ts';
-=======
->>>>>>> upstream/master
 	import { usePickerNavigation } from '#lib/hooks/use-picker-navigation.svelte.ts';
 	import type { ChatFormCommand } from '#lib/types/index.ts';
 
@@ -133,11 +129,6 @@
 					if (!command.disabled) nav.setHover(index);
 				}}
 			>
-<<<<<<< HEAD
-				<Icon class="mt-0.5 size-icon-md shrink-0 text-muted-foreground" />
-
-=======
->>>>>>> upstream/master
 				<div class="flex min-w-0 flex-1 flex-col">
 					<span class="font-mono text-label">/{command.name}</span>
 

@@ -521,15 +521,6 @@ class SettingsStore {
 			}
 		}
 
-<<<<<<< HEAD
-		// MCP shows by default for someone who already added a server, from before it moved
-		// behind its setting, so they keep the way to manage their servers
-		if (
-			!(SETTINGS_KEYS.SHOW_MCP in savedVal) &&
-			parseMcpServerSettings(savedVal[SETTINGS_KEYS.MCP_SERVERS]).length > 0
-		) {
-			this.config[SETTINGS_KEYS.SHOW_MCP] = true;
-=======
 		// MCP is on by default for someone who already added a server, from before it had
 		// its setting, so their servers keep working
 		if (
@@ -537,7 +528,6 @@ class SettingsStore {
 			parseMcpServerSettings(savedVal[SETTINGS_KEYS.MCP_SERVERS]).length > 0
 		) {
 			this.config[SETTINGS_KEYS.ENABLE_MCP] = true;
->>>>>>> upstream/master
 		}
 
 		// Load user overrides

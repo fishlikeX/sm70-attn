@@ -1,13 +1,5 @@
 <script lang="ts">
-<<<<<<< HEAD
-	import {
-		DialogConversationDelete,
-		SearchInput,
-		SidebarNavigationSearchResults
-	} from '#lib/components/app/index.ts';
-=======
 	import { SearchInput, SidebarNavigationSearchResults } from '#lib/components/app/index.ts';
->>>>>>> upstream/master
 	import { ROUTES } from '#lib/constants/index.ts';
 	import { RouterService } from '#lib/services/router.service.ts';
 	import { chatStore, conversationsStore, deviceStore } from '#lib/stores/index.ts';
@@ -40,47 +32,6 @@
 		await goto(RouterService.chat(id));
 	}
 
-<<<<<<< HEAD
-	async function handleEditConversation(id: string) {
-		const conversation = conversationsStore.conversations.find((c) => c.id === id);
-
-		if (!conversation) return;
-
-		const newName = window.prompt('Rename conversation', conversation.name);
-
-		if (newName && newName.trim()) {
-			await conversationsStore.updateConversationName(id, newName.trim());
-		}
-	}
-
-	let deleteDialogOpen = $state(false);
-	let deleteTargetId = $state<string | null>(null);
-
-	function handleDeleteConversation(id: string) {
-		const conversation = conversationsStore.conversations.find((c) => c.id === id);
-
-		if (!conversation) return;
-
-		deleteTargetId = conversation.id;
-		deleteDialogOpen = true;
-	}
-
-	async function handleDeleteConfirm() {
-		const id = deleteTargetId;
-
-		deleteDialogOpen = false;
-
-		if (!id) return;
-
-		await conversationsStore.deleteConversation(id, { deleteWithForks: false });
-	}
-
-	function handleDeleteCancel() {
-		deleteDialogOpen = false;
-	}
-
-=======
->>>>>>> upstream/master
 	function handleStopGeneration(id: string) {
 		chatStore.stopGenerationForChat(id);
 	}
@@ -117,9 +68,3 @@
 		{searchQuery}
 	/>
 </div>
-
-<DialogConversationDelete
-	bind:open={deleteDialogOpen}
-	onCancel={handleDeleteCancel}
-	onConfirm={handleDeleteConfirm}
-/>

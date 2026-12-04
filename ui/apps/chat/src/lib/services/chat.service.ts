@@ -47,25 +47,19 @@ import { isAbortError } from '#lib/utils/abort.ts';
 import { ApiError } from '#lib/utils/api-fetch.ts';
 import { getAuthHeaders, getJsonHeaders } from '#lib/utils/api-headers.ts';
 import { formatAttachmentText } from '#lib/utils/formatters.ts';
-<<<<<<< HEAD
-=======
 import {
 	audioContentPart,
 	imageContentPart,
 	toolResultMediaParts
 } from '#lib/utils/media-content-parts.ts';
->>>>>>> upstream/master
 import { streamIdentity } from '#lib/utils/stream-identity.ts';
 
 /** How stored messages are shaped for the model a request goes to. */
 export interface ApiMessageConversionOptions {
 	/** False when the model has no audio input: voice messages go as their transcript. */
 	audioInput?: boolean;
-<<<<<<< HEAD
-=======
 	/** False when the model has no vision: the images of tool results stay out. */
 	visionInput?: boolean;
->>>>>>> upstream/master
 }
 
 interface ResumableStreamState {
@@ -152,22 +146,13 @@ export class ChatService {
 	}
 
 	/**
-<<<<<<< HEAD
-	 * How messages are shaped for `model`: whether it takes audio, known only once its
-	 * modalities are. Unknown modalities keep the audio, as before voice messages.
-=======
 	 * How messages are shaped for `model`: whether it takes audio and images, known only
 	 * once its modalities are. Unknown modalities keep the audio, as before voice messages.
->>>>>>> upstream/master
 	 */
 	static conversionOptionsFor(model?: string | null): ApiMessageConversionOptions {
 		const modalities = modelsStore.props.getModelModalities(model ?? '');
 
-<<<<<<< HEAD
-		return modalities ? { audioInput: modalities.audio } : {};
-=======
 		return modalities ? { audioInput: modalities.audio, visionInput: modalities.vision } : {};
->>>>>>> upstream/master
 	}
 
 	/**
@@ -286,17 +271,7 @@ export class ChatService {
 				continue;
 			}
 
-<<<<<<< HEAD
-			contentParts.push({
-				input_audio: {
-					data: audio.base64Data,
-					format: getAudioInputFormat(audio.mimeType)
-				},
-				type: ContentPartType.INPUT_AUDIO
-			});
-=======
 			contentParts.push(audioContentPart(audio));
->>>>>>> upstream/master
 		}
 
 		if (message.content) {
@@ -879,12 +854,7 @@ export class ChatService {
 		model?: string | null
 	): Promise<ApiChatMessageData[]> {
 		const options = ChatService.conversionOptionsFor(model);
-<<<<<<< HEAD
-
-		return (
-=======
 		const converted = (
->>>>>>> upstream/master
 			await Promise.all(
 				messages.map((msg) => {
 					if ('id' in msg && 'convId' in msg && 'timestamp' in msg) {

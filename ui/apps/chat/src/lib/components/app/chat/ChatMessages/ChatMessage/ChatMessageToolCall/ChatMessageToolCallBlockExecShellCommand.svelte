@@ -10,10 +10,6 @@
 	import { parseExecShellCommandMeta } from './parsers/exec-shell-command';
 	import ToolCallBlock from './ToolCallBlock.svelte';
 	import { AlertTriangle, Check, CircleStop, Loader2, XCircle } from '@lucide/svelte';
-<<<<<<< HEAD
-	import { CollapsibleTerminalBlock } from '#lib/components/app/index.ts';
-=======
->>>>>>> upstream/master
 	import {
 		SETTINGS_KEYS,
 		TOOL_RUNTIME_SCROLL_AT_BOTTOM_THRESHOLD_PX
@@ -268,33 +264,6 @@
 	{/snippet}
 
 	{#snippet children(_meta, ctx)}
-<<<<<<< HEAD
-		{#if (ctx.isPending && !commandStreaming) || (isLive && !section.toolResult)}
-			<div class="flex items-start gap-2 text-caption text-muted-foreground/70">
-				<Loader2 class="size-icon-xs animate-spin" />
-				Executing command...
-			</div>
-		{:else if ctx.isInterrupted}
-			<div class="flex items-start gap-2 text-caption text-muted-foreground/70 italic">
-				<CircleStop class="mt-0.5 h-3 w-3 shrink-0" />
-
-				<span>Command interrupted before it returned output</span>
-			</div>
-		{:else if execShellError}
-			<div class="flex items-start gap-2 text-caption text-fg-danger italic">
-				<XCircle class="mt-0.5 size-icon-xs shrink-0" />
-
-				<span>{execShellError}</span>
-			</div>
-		{:else if section.toolResult}
-			<div
-				bind:this={scrollEl}
-				class={['terminal-output', !useFullHeightCodeBlocks && 'is-clamped']}
-				onscroll={handleScrollEvent}
-			>
-				{#each outputLines as line, i (i)}
-					<div class="font-mono text-caption leading-relaxed whitespace-pre-wrap">{line.text}</div>
-=======
 		<div class="terminal-frame">
 			<div class="exec-prompt-line font-mono text-caption">
 				{@render promptLine()}
@@ -308,7 +277,6 @@
 			{:else if ctx.isInterrupted}
 				<div class="flex items-start gap-2 text-caption text-muted-foreground/70 italic">
 					<CircleStop class="mt-0.5 h-3 w-3 shrink-0" />
->>>>>>> upstream/master
 
 					<span>Command interrupted before it returned output</span>
 				</div>
@@ -316,26 +284,6 @@
 				<div class="flex items-start gap-2 text-caption text-fg-danger italic">
 					<XCircle class="mt-0.5 size-icon-xs shrink-0" />
 
-<<<<<<< HEAD
-				{#if isExitCodeFinalLine && execShellExitStatus}
-					<div class={exitBadgeClass}>
-						{#if execShellExitStatus.timedOut}
-							<AlertTriangle class="size-icon-xs" />
-
-							<span>timed out</span>
-
-							<span class="exit-sep">&middot;</span>
-
-							<span>exit {execShellExitStatus.code}</span>
-						{:else if execShellExitStatus.code === 0}
-							<Check class="size-icon-xs" />
-
-							<span>exit 0</span>
-						{:else}
-							<XCircle class="size-icon-xs" />
-
-							<span>exit {execShellExitStatus.code}</span>
-=======
 					<span>{execShellError}</span>
 				</div>
 			{:else if section.toolResult}
@@ -356,7 +304,6 @@
 								loading="lazy"
 								src={line.media.base64Url}
 							/>
->>>>>>> upstream/master
 						{/if}
 					{/each}
 
@@ -421,8 +368,6 @@
 		}
 	}
 
-<<<<<<< HEAD
-=======
 	.exec-title-command {
 		color: var(--fg-muted);
 		font-size: 0.92em;
@@ -446,7 +391,6 @@
 		white-space: pre-wrap;
 	}
 
->>>>>>> upstream/master
 	.terminal-output.is-clamped {
 		max-height: 28rem;
 		overflow-y: auto;

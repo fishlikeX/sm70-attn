@@ -32,10 +32,7 @@ export const STORYBOOK_SECTIONS: StorybookSection[] = [
 		name: 'Llama Chat',
 		pages: [
 			'Foundations',
-<<<<<<< HEAD
-=======
 			'Mobile',
->>>>>>> upstream/master
 			'Chat',
 			'Content',
 			'Models',

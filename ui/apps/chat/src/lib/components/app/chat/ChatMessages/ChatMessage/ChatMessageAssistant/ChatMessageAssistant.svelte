@@ -10,20 +10,12 @@
 		ChatMessageContextMenu,
 		ChatMessageEditForm
 	} from '#lib/components/app/index.ts';
-<<<<<<< HEAD
-=======
 	import { SETTINGS_KEYS } from '#lib/constants/index.ts';
->>>>>>> upstream/master
 	import { getChatMessageEditContext } from '#lib/contexts/index.ts';
 	import { MessageRole } from '#lib/enums/index.ts';
 	import { useProcessingState } from '#lib/hooks/use-processing-state.svelte.ts';
 	import { chatStore, modelsStore, serverStore, settingsStore } from '#lib/stores/index.ts';
-<<<<<<< HEAD
-	import { modelLoadProgressText } from '#lib/utils/index.ts';
-	import { hasAgenticContent } from '#lib/utils/index.ts';
-=======
 	import { hasAgenticContent, modelLoadProgressText } from '#lib/utils/index.ts';
->>>>>>> upstream/master
 
 	interface Props {
 		class?: string;
@@ -77,20 +69,10 @@
 	);
 	let modelLoadingText = $derived(modelLoadProgressText(modelLoadProgress));
 
-<<<<<<< HEAD
-	let showProcessingInfoTop = $derived(
-		message?.role === MessageRole.ASSISTANT &&
-			isActivelyProcessing &&
-			!isCompacting &&
-			hasNoContent &&
-			!isAgentic &&
-			isLastAssistantMessage
-=======
 	// The model badge shows from the start of a live reply, before the first
 	// chunk names the model, so the stats row does not pop in under the status
 	let displayedModel = $derived(
 		message.model ?? (isLastAssistantMessage && isActivelyProcessing ? loadTargetModel : null)
->>>>>>> upstream/master
 	);
 
 	// What the server is doing while nothing is generated yet; null when this
@@ -99,10 +81,6 @@
 		message?.role === MessageRole.ASSISTANT &&
 			isActivelyProcessing &&
 			!isCompacting &&
-<<<<<<< HEAD
-			(!hasNoContent || isAgentic) &&
-=======
->>>>>>> upstream/master
 			isLastAssistantMessage
 			? modelLoadingText ||
 					processingState.getPromptProgressText() ||
@@ -210,19 +188,6 @@
 		>
 			{#if showRawOutput}
 				<ChatMessageAssistantRawOutput {message} {toolMessages} />
-<<<<<<< HEAD
-			{:else}
-				<ChatMessageAgenticContent
-					{isLastAssistantMessage}
-					isStreaming={chatStore.isStreaming()}
-					{message}
-					{toolMessages}
-				/>
-			{/if}
-		</ChatMessageContextMenu>
-	{/if}
-=======
->>>>>>> upstream/master
 
 				{#if statusText}
 					<ChatMessageAssistantProcessingInfo text={statusText} />
@@ -247,11 +212,7 @@
 	{/if}
 
 	{#if displayedModel}
-<<<<<<< HEAD
-		<div class="info my-6 grid gap-4 tabular-nums">
-=======
 		<div class={['info my-4 grid gap-4 tabular-nums', hidesStatsUntilHover && 'message-meta']}>
->>>>>>> upstream/master
 			<div class="inline-flex flex-wrap items-start gap-2 text-caption text-muted-foreground">
 				<ChatMessageAssistantModel
 					{displayedModel}
@@ -271,17 +232,6 @@
 	{/if}
 
 	{#if message.timestamp && !editCtx.isEditing}
-<<<<<<< HEAD
-		<ChatMessageActionIcons
-			actionsPosition="left"
-			justify="start"
-			onContinue={currentConfig.enableContinueGeneration ? onContinue : undefined}
-			onRawOutputToggle={(enabled) => (showRawOutput = enabled)}
-			{onRegenerate}
-			rawOutputEnabled={showRawOutput}
-			showRawOutputSwitch={currentConfig.showRawOutputSwitch}
-		/>
-=======
 		<div class={isLastAssistantMessage ? undefined : 'message-meta'}>
 			<ChatMessageActionIcons
 				actionsPosition="left"
@@ -293,7 +243,6 @@
 				showRawOutputSwitch={currentConfig.showRawOutputSwitch}
 			/>
 		</div>
->>>>>>> upstream/master
 	{/if}
 </div>
 

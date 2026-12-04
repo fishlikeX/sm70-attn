@@ -50,10 +50,7 @@
 		/** The chat's working directory, which the + menu names. */
 		workingDirectory?: string | null;
 		onFileUpload?: () => void;
-<<<<<<< HEAD
-=======
 		onFilesSelect?: (files: File[]) => void;
->>>>>>> upstream/master
 		onMicClick?: () => void;
 		onStop?: () => void;
 		onSystemPromptClick?: () => void;
@@ -70,10 +67,7 @@
 		isSendWaiting = false,
 		isVoiceRefining = false,
 		micWarning = null,
-<<<<<<< HEAD
-=======
 		onFilesSelect,
->>>>>>> upstream/master
 		onFileUpload,
 		onMicClick,
 		onStop,
@@ -140,12 +134,9 @@
 		get hasVisionModality() {
 			return hasVisionModality;
 		},
-<<<<<<< HEAD
-=======
 		get onFilesSelect() {
 			return onFilesSelect;
 		},
->>>>>>> upstream/master
 		get onFileUpload() {
 			return onFileUpload;
 		},
@@ -155,12 +146,6 @@
 		get onWorkingDirectoryClick() {
 			return onWorkingDirectoryClick;
 		},
-<<<<<<< HEAD
-		get workingDirectoryLabel() {
-			return workingDirectory
-				? abbreviateWorkingDir(workingDirectory, toolsStore.serverHome)
-				: SET_WORKING_DIRECTORY_LABEL;
-=======
 		get workingDirectory() {
 			return workingDirectory
 				? abbreviateWorkingDir(workingDirectory, toolsStore.serverHome)
@@ -168,7 +153,6 @@
 		},
 		get workingDirectoryLabel() {
 			return this.workingDirectory ?? SET_WORKING_DIRECTORY_LABEL;
->>>>>>> upstream/master
 		}
 	});
 </script>

@@ -20,10 +20,7 @@ import type {
 	DatabaseMessageExtra,
 	DatabaseMessageExtraImageFile
 } from '#lib/types/database.js';
-<<<<<<< HEAD
-=======
 import { withoutRepeatedAttachments } from '#lib/utils/media-content-parts.ts';
->>>>>>> upstream/master
 
 /**
  * Derives display sections from a single assistant message and its direct tool results.

@@ -8,13 +8,9 @@ import {
 	isHiddenPath,
 	joinPath,
 	rankEntries,
-<<<<<<< HEAD
-	splitPathQuery
-=======
 	splitPathQuery,
 	toHomeRelativeQuery,
 	toScopeSeparators
->>>>>>> upstream/master
 } from '#lib/utils/index.ts';
 import { describe, expect, it } from 'vitest';
 

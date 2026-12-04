@@ -36,8 +36,6 @@ export function resolveTabView(page: TabRoute, openTabs: string[]): TabView {
 		ids: openTabs
 	};
 }
-<<<<<<< HEAD
-=======
 
 /**
  * Tab the browser's close shortcut closes in place of the window: the active
@@ -48,4 +46,3 @@ export function resolveWindowCloseTab(page: TabRoute, openTabs: string[]): strin
 
 	return activeId && ids.length > 1 && ids.includes(activeId) ? activeId : null;
 }
->>>>>>> upstream/master

@@ -1,10 +1,5 @@
 <script lang="ts">
 	import ModelsSelectorDownloadItem from './ModelsSelectorDownloadItem.svelte';
-<<<<<<< HEAD
-	import { Logo } from '@ggml-org/llama-ui/app/misc';
-	import { Heart, Power } from '@lucide/svelte';
-=======
->>>>>>> upstream/master
 	import { DialogConfirmDownload } from '#lib/components/app/dialogs/index.ts';
 	import {
 		GroupedList,
@@ -185,13 +180,6 @@
 		revealChevronOnHover
 		sticky
 	>
-<<<<<<< HEAD
-		{#snippet icon()}
-			<Power class="size-icon-sm shrink-0" />
-		{/snippet}
-
-=======
->>>>>>> upstream/master
 		{#each loadedForChat as item (item.option.id)}
 			{@render render(item, !showOrgName)}
 		{/each}
@@ -217,13 +205,6 @@
 {#if favorites.length > 0}
 	<!-- Favorites come first; the sections below skip them -->
 	<ModelsSection label="Favorites" persistKey="favorites" revealChevronOnHover sticky>
-<<<<<<< HEAD
-		{#snippet icon()}
-			<Heart class="size-icon-sm shrink-0" />
-		{/snippet}
-
-=======
->>>>>>> upstream/master
 		{#each favorites as item (`fav-${item.option.id}`)}
 			{@render render(item, !showOrgName)}
 		{/each}

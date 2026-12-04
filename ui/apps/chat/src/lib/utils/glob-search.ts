@@ -5,10 +5,6 @@
  */
 
 import { lastPathSegment } from './path-display';
-<<<<<<< HEAD
-import { buildGlobSearchArgs, joinPath, rankEntries } from './working-directory';
-import { GLOB, PATH_SEPARATOR, SEARCH } from '#lib/constants/index.ts';
-=======
 import {
 	buildFuzzyGlobs,
 	buildGlobSearchArgs,
@@ -27,7 +23,6 @@ import {
 	PATH_SEPARATOR,
 	SEARCH
 } from '#lib/constants/index.ts';
->>>>>>> upstream/master
 import { BuiltInTool, GlobSearchType } from '#lib/enums/index.ts';
 import { ToolsService } from '#lib/services/tools.service.ts';
 import type {
@@ -100,8 +95,6 @@ export async function runGlobSearchWithChildren(
 	signal: AbortSignal,
 	options: GlobSearchChildOptions = {}
 ): Promise<GlobSearchChildResult> {
-<<<<<<< HEAD
-=======
 	const search = (q: string) =>
 		searchWithChildren(q, scopePath, searchDepth, limit, signal, options);
 
@@ -153,7 +146,6 @@ async function searchWithChildren(
 	signal: AbortSignal,
 	options: GlobSearchChildOptions
 ): Promise<GlobSearchChildResult> {
->>>>>>> upstream/master
 	const {
 		childMaxDepth = SEARCH.PATH_NAV_MAX_DEPTH,
 		descendOnTrailingSeparator = false,
@@ -165,39 +157,6 @@ async function searchWithChildren(
 	if (res.error) return { args, base: res.base, entries: [], error: res.error };
 
 	const ranked = rankEntries(res.entries, args.rankQuery);
-<<<<<<< HEAD
-	const entries = ranked.map((e) => toEntryResult(e, res.base));
-	const last = args.last;
-
-	if (last) {
-		const wantsDescend = descendOnTrailingSeparator
-			? query.endsWith(PATH_SEPARATOR) || query.endsWith(GLOB.WINDOWS_SEPARATOR)
-			: true;
-		const exact = ranked.find(
-			(e) => e.type === 'dir' && lastPathSegment(e.path).toLowerCase() === last.toLowerCase()
-		);
-
-		if (wantsDescend && exact) {
-			const exactDir = joinPath(res.base, exact.path);
-			const childRes = await runGlobSearch(
-				{ include: GLOB.WILDCARD, maxDepth: childMaxDepth, path: exactDir, rankQuery: '' },
-				type,
-				limit,
-				signal
-			);
-
-			if (!childRes.error) {
-				const children = childRes.entries
-					.map((e) => toEntryResult(e, childRes.base))
-					.sort((a, b) => a.path.localeCompare(b.path));
-
-				return { args, base: res.base, entries: [...entries, ...children], exactDir };
-			}
-		}
-	}
-
-	return { args, base: res.base, entries };
-=======
 	const result = { args, base: res.base, entries: ranked.map((e) => toEntryResult(e, res.base)) };
 	const wantsDescend = descendOnTrailingSeparator
 		? query.endsWith(PATH_SEPARATOR) || query.endsWith(GLOB.WINDOWS_SEPARATOR)
@@ -376,5 +335,4 @@ export async function runFolderSearch(
 		[...found.filter(isRegular), ...found.filter((entry) => !isRegular(entry))],
 		shallow.base
 	);
->>>>>>> upstream/master
 }

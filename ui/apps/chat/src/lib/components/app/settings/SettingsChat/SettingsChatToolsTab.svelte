@@ -1,16 +1,6 @@
 <script lang="ts">
 	import { Checkbox } from '@ggml-org/llama-ui/ui/checkbox';
 	import * as Collapsible from '@ggml-org/llama-ui/ui/collapsible';
-<<<<<<< HEAD
-	import { ChevronDown, ChevronRight } from '@lucide/svelte';
-	import { McpServerIdentity, TruncatedText } from '#lib/components/app/index.ts';
-	import { ICON_CLASS_DEFAULT } from '#lib/constants/index.ts';
-	import { ToolSource } from '#lib/enums/tools.enums.ts';
-	import { conversationsStore, mcpStore, permissionsStore, toolsStore } from '#lib/stores/index.ts';
-	import { getToolUi } from '#lib/utils/index.ts';
-	import { SvelteSet } from 'svelte/reactivity';
-
-=======
 	import * as Select from '@ggml-org/llama-ui/ui/select';
 	import { ChevronDown, ChevronRight } from '@lucide/svelte';
 	import { McpServerIdentity, TruncatedText } from '#lib/components/app/index.ts';
@@ -26,7 +16,6 @@
 
 	const toolSettings = useToolSettings();
 
->>>>>>> upstream/master
 	let expandedGroups = new SvelteSet<string>();
 	let groups = $derived(toolsStore.toolGroups);
 
@@ -40,17 +29,6 @@
 </script>
 
 {#if groups.length === 0}
-<<<<<<< HEAD
-	<div class="py-8 text-center text-body-sm text-muted-foreground">No tools available</div>
-{:else}
-	<div class="space-y-2">
-		<p class="text-body-sm text-muted-foreground">
-			{#if conversationsStore.activeConversation}
-				Applies to this conversation.
-			{:else}
-				Applies to new conversations. Tool picks inside a chat only affect that chat.
-			{/if}
-=======
 	<div class="py-8 text-center text-body-sm text-muted-foreground">
 		{TOOL_SETTINGS_TEXT.NO_TOOLS}
 	</div>
@@ -58,7 +36,6 @@
 	<div class="space-y-2">
 		<p class="text-body-sm text-muted-foreground">
 			{toolSettings.scopeNote}
->>>>>>> upstream/master
 		</p>
 
 		{#each groups as group (group.key)}
@@ -109,8 +86,6 @@
 							<span class="w-16 shrink-0 text-center">Enabled</span>
 
 							<span class="w-20 shrink-0 text-center">Always allow</span>
-<<<<<<< HEAD
-=======
 
 							<span
 								class="w-32 shrink-0"
@@ -118,22 +93,10 @@
 							>
 								Shown argument
 							</span>
->>>>>>> upstream/master
 						</div>
 
 						{#each group.tools as entry (entry.key)}
 							{@const toolName = entry.definition.function.name}
-<<<<<<< HEAD
-							{@const toolUi =
-								entry.source === ToolSource.SERVER || entry.source === ToolSource.BROWSER
-									? getToolUi(toolName)
-									: null}
-							{@const displayLabel = toolUi?.label ?? toolName}
-							{@const IconComponent = toolUi?.icon ?? null}
-							{@const isEnabled = conversationsStore.preferences.isToolEnabled(entry.key)}
-							{@const permissionKey = entry.key}
-							{@const isAlwaysAllowed = permissionsStore.hasTool(permissionKey)}
-=======
 							{@const display = getToolDisplay(entry)}
 							{@const displayLabel = display.label}
 							{@const IconComponent = display.icon}
@@ -141,7 +104,6 @@
 							{@const permissionKey = entry.key}
 							{@const isAlwaysAllowed = permissionsStore.hasTool(permissionKey)}
 							{@const shownArg = toolSettings.shownArgPick(toolName)}
->>>>>>> upstream/master
 
 							<div
 								class="flex items-center gap-2 rounded px-2 py-1.5 text-body-sm hover:bg-muted/50"
@@ -176,8 +138,6 @@
 										}}
 									/>
 								</div>
-<<<<<<< HEAD
-=======
 
 								<div class="w-32 shrink-0">
 									<Select.Root
@@ -220,7 +180,6 @@
 										</Select.Content>
 									</Select.Root>
 								</div>
->>>>>>> upstream/master
 							</div>
 						{/each}
 					</div>

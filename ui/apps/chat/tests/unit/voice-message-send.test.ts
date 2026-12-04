@@ -89,14 +89,10 @@ describe('sending a voice message', () => {
 			vision: true
 		});
 
-<<<<<<< HEAD
-		expect(ChatService.conversionOptionsFor('text-model')).toEqual({ audioInput: false });
-=======
 		expect(ChatService.conversionOptionsFor('text-model')).toEqual({
 			audioInput: false,
 			visionInput: true
 		});
->>>>>>> upstream/master
 	});
 });
 

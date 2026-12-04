@@ -1,18 +1,9 @@
-<<<<<<< HEAD
-import { buildInfoPlugin } from './scripts/vite-plugin-build-info';
-import { llamaUiPlugin } from './scripts/vite-plugin-llama-ui';
-import { nerdamerPlugin } from './scripts/vite-plugin-nerdamer';
-import { pwaManifestPlugin } from './scripts/vite-plugin-pwa-manifest';
-import { relativizeBasePlugin } from './scripts/vite-plugin-relativize-base';
-import { splashScreenPlugin } from './scripts/vite-plugin-splash-screen';
-=======
 import { buildInfoPlugin } from './scripts/vite-plugin-build-info.ts';
 import { llamaUiPlugin } from './scripts/vite-plugin-llama-ui.ts';
 import { nerdamerPlugin } from './scripts/vite-plugin-nerdamer.ts';
 import { pwaManifestPlugin } from './scripts/vite-plugin-pwa-manifest.ts';
 import { relativizeBasePlugin } from './scripts/vite-plugin-relativize-base.ts';
 import { splashScreenPlugin } from './scripts/vite-plugin-splash-screen.ts';
->>>>>>> upstream/master
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
@@ -26,8 +17,6 @@ import { defineConfig, loadEnv, searchForWorkspaceRoot } from 'vite';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const LLAMA_VOICE_SOURCE = resolve(__dirname, '../../lib/voice/src');
-<<<<<<< HEAD
-=======
 // Llama Hugging Face has no build step in the repo either: the app compiles it from source
 const LLAMA_HUGGINGFACE_ROOT = resolve(__dirname, '../../lib/huggingface');
 // the harness has no build step in the repo: the app compiles it from source
@@ -45,7 +34,6 @@ const LLAMA_HUGGINGFACE_DISABLED_ENTRY = resolve(
 	__dirname,
 	'src/lib/stores/huggingface-disabled.ts'
 );
->>>>>>> upstream/master
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const browserBaseConfig: any = {
 	enabled: true,
@@ -62,11 +50,6 @@ const browserBaseConfig: any = {
 // `npm run build` runs without the env var default to ./dist.
 const outDir = process.env.LLAMA_UI_OUT_DIR ?? './dist';
 
-<<<<<<< HEAD
-export default defineConfig(({ mode }) => {
-	const env = loadEnv(mode, process.cwd(), 'VITE_PUBLIC_');
-	const SERVER_ORIGIN = env.VITE_PUBLIC_SERVER_ORIGIN || 'http://localhost:9931';
-=======
 export default defineConfig(({ command, mode }) => {
 	const env = loadEnv(mode, process.cwd(), 'VITE_PUBLIC_');
 	const SERVER_ORIGIN = env.VITE_PUBLIC_SERVER_ORIGIN || 'http://localhost:9931';
@@ -75,7 +58,6 @@ export default defineConfig(({ command, mode }) => {
 	const huggingFace = env.VITE_PUBLIC_HUGGING_FACE
 		? env.VITE_PUBLIC_HUGGING_FACE === 'true'
 		: command === 'serve';
->>>>>>> upstream/master
 
 	return {
 		build: {
@@ -84,14 +66,11 @@ export default defineConfig(({ command, mode }) => {
 			minify: true
 		},
 
-<<<<<<< HEAD
-=======
 		// what the app reads as HUGGING_FACE_ENABLED, so it agrees with the alias below
 		define: {
 			'import.meta.env.VITE_PUBLIC_HUGGING_FACE': JSON.stringify(String(huggingFace))
 		},
 
->>>>>>> upstream/master
 		plugins: [
 			llamaUiPlugin(),
 			tailwindcss(),
@@ -133,8 +112,6 @@ export default defineConfig(({ command, mode }) => {
 					replacement: resolve(LLAMA_VOICE_SOURCE, 'svelte/index.ts')
 				},
 				{ find: /^@ggml-org\/llama-voice$/, replacement: resolve(LLAMA_VOICE_SOURCE, 'index.ts') },
-<<<<<<< HEAD
-=======
 				{
 					find: /^@ggml-org\/llama-huggingface\/svelte$/,
 					replacement: huggingFace
@@ -153,7 +130,6 @@ export default defineConfig(({ command, mode }) => {
 							? LLAMA_HARNESS_CHAT_ONLY_ENTRY
 							: LLAMA_HARNESS_ENTRY
 				},
->>>>>>> upstream/master
 				{ find: 'katex-fonts', replacement: resolve('node_modules/katex/dist/fonts') }
 			]
 		},
@@ -163,13 +139,9 @@ export default defineConfig(({ command, mode }) => {
 				allow: [
 					searchForWorkspaceRoot(process.cwd()),
 					resolve(__dirname, 'tests'),
-<<<<<<< HEAD
-					LLAMA_VOICE_SOURCE
-=======
 					LLAMA_VOICE_SOURCE,
 					LLAMA_HUGGINGFACE_ROOT,
 					resolve(__dirname, '../../lib/harness')
->>>>>>> upstream/master
 				]
 			},
 			headers: {

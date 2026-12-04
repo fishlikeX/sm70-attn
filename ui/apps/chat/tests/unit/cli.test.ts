@@ -33,8 +33,6 @@ describe('llama-chat CLI arguments', () => {
 		expect(options).toMatchObject({ host: '0.0.0.0', open: false, port: 3001 });
 	});
 
-<<<<<<< HEAD
-=======
 	it('reads --server for serving and for build, without a trailing slash', () => {
 		expect(parseCliArgs([]).server).toBe('');
 		expect(parseCliArgs(['--server', 'http://localhost:8080/']).server).toBe(
@@ -47,7 +45,6 @@ describe('llama-chat CLI arguments', () => {
 		expect(() => parseCliArgs(['--server', 'not a url'])).toThrow(/invalid --server/);
 	});
 
->>>>>>> upstream/master
 	it('accepts start as a verb that changes nothing', () => {
 		expect(parseCliArgs(['start', '--no-open']).open).toBe(false);
 	});
@@ -57,11 +54,6 @@ describe('llama-chat CLI arguments', () => {
 		expect(() => parseCliArgs(['--nope'])).toThrow();
 		expect(() => parseCliArgs(['--port', 'abc'])).toThrow(/invalid --port/);
 		expect(() => parseCliArgs(['--port', '70000'])).toThrow(/invalid --port/);
-<<<<<<< HEAD
-		// it forwards nothing, so there is no llama-server to name
-		expect(() => parseCliArgs(['--server', 'http://127.0.0.1:9931'])).toThrow();
-=======
->>>>>>> upstream/master
 	});
 
 	it('reads build with its own flags, and keeps serving flags out of it', () => {
@@ -123,8 +115,6 @@ describe('llama-chat build', () => {
 		]);
 	});
 
-<<<<<<< HEAD
-=======
 	it('names the llama-server in config.json when given one', async () => {
 		const out = await buildStatic({
 			distDir: dist,
@@ -137,7 +127,6 @@ describe('llama-chat build', () => {
 		});
 	});
 
->>>>>>> upstream/master
 	it('refuses a folder that is not empty unless forced', async () => {
 		const out = join(work, 'busy');
 
@@ -214,8 +203,6 @@ describe('llama-chat server', () => {
 		expect(worker.headers.get('cache-control')).toBe('no-cache');
 	});
 
-<<<<<<< HEAD
-=======
 	it('answers config.json with llama-server on its default port when given none', async () => {
 		expect(await (await fetch(`${chatUrl}/config.json`)).json()).toEqual({
 			server: `http://127.0.0.1:${DEFAULTS.serverPort}`
@@ -240,7 +227,6 @@ describe('llama-chat server', () => {
 		}
 	});
 
->>>>>>> upstream/master
 	it('forwards nothing: API paths are not found and other methods are refused', async () => {
 		const props = await fetch(`${chatUrl}/props`);
 
