@@ -1225,7 +1225,7 @@ common_chat_prompt common_chat_template_direct_apply_impl(
 
     common_chat_prompt result;
     for (auto & part : parts->val_str.parts) {
-        result.parts.push_back({std::move(part.val), part.is_input});
+        result.parts.push_back({std::move(part.val), part.is_input()});
     }
 
     // TODO: improve this later
@@ -1377,6 +1377,13 @@ static common_chat_params common_chat_params_init_lfm2_5(const common_chat_templ
 // Pick the dedicated handler for a template from its source, or null for the autoparser.
 // Order matters: the first match wins, and later checks assume the earlier ones did not match.
 static common_chat_params_init_fn common_chat_template_detect_params_init(const std::string & src) {
+    if (src.find("You are Apertus 1.5 Omni") != std::string::npos &&
+        src.find("<|inner_prefix|>") != std::string::npos &&
+        src.find("<|tools_prefix|>") != std::string::npos) {
+        LOG_DBG("Using specialized template: Apertus 1.5\n");
+        return common_chat_params_init_apertus_1_5;
+    }
+
     // Ministral/Mistral Large 3 - uses special reasoning structure fixes, can't use autoparser
     // Note: Mistral Small 3.2 uses [CALL_ID] which Ministral doesn't have, so we can distinguish them
     if (src.find("[SYSTEM_PROMPT]") != std::string::npos && src.find("[TOOL_CALLS]") != std::string::npos &&
@@ -1414,6 +1421,12 @@ static common_chat_params_init_fn common_chat_template_detect_params_init(const 
     if (src.find("<atem:function_calls>") != std::string::npos && src.find("<|eom|>") != std::string::npos) {
         LOG_DBG("Using specialized template: Muse Glimmer\n");
         return common_chat_params_init_muse_glimmer;
+    }
+
+    // Olala: <|channel_start|>{analysis,final,tools}<|content|>...<|channel_end|>, XML tool calls with JSON arguments
+    if (src.find("<|channel_start|>") != std::string::npos && src.find("<toolcalls>") != std::string::npos) {
+        LOG_DBG("Using specialized template: Olala\n");
+        return common_chat_params_init_olala;
     }
 
     // Functionary v3.2 - uses recipient-based format with >>>recipient\n{content}

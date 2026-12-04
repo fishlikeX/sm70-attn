@@ -1,6 +1,11 @@
 #include "sm70-fuse.cuh"
 
 #include "common.cuh"
+#include "graph.cuh"
+#include "ssm-scan.cuh"
+#include "sm70-gdn.cuh"
+#include "ggml-backend-impl.h"
+#include "dsv4-hc.cuh"
 #include "gated_delta_net.cuh"
 #include "moe-weighted-reduction.cuh"
 #include "topk-moe.cuh"
@@ -18,6 +23,8 @@
 
 // upstream predicate, defined in fusion.cu
 bool ggml_cuda_should_fuse_mul_mat_vec_q(const ggml_tensor * tensor);
+
+bool sm70_should_fuse_mul_mat_vec_f(const ggml_tensor * tensor) {
     ggml_tensor *       src0 = tensor->src[0];
     ggml_tensor *       src1 = tensor->src[1];
     const ggml_tensor * dst  = tensor;
@@ -153,11 +160,9 @@ bool sm70_should_fuse_mul_mat(const ggml_tensor * ffn_up,
 
 // ---- extracted from ggml-cuda.cu lines 189-194 ----
 static bool ggml_cuda_fusion_disabled() {
-    static const bool disabled = ggml_cuda_env_flag("GGML_CUDA_DISABLE_FUSION");
+    static const bool disabled = getenv("GGML_CUDA_DISABLE_FUSION") != nullptr;
     return disabled;
 }
-
-static bool ggml_cuda_p2p_enabled() {
 
 // ---- extracted from ggml-cuda.cu lines 2332-2383 ----
 static bool ggml_cuda_match_shared_expert(const ggml_cgraph * graph, int routed_idx, int shared_idx) {
@@ -1234,7 +1239,7 @@ static int ggml_cuda_match_mul_mat_multi(const ggml_cgraph * cgraph, int node_id
 
 
 // ---- extracted from ggml-cuda.cu lines 4319-5166 ----
-static int sm70_try_fuse(ggml_backend_cuda_context * cuda_ctx, ggml_cgraph * cgraph, int i) {
+int sm70_try_fuse(ggml_backend_cuda_context * cuda_ctx, ggml_cgraph * cgraph, int i) {
 
     if (ggml_cuda_fusion_disabled()) {
         return 0;
