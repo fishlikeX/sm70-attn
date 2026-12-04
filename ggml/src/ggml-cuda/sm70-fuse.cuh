@@ -27,3 +27,7 @@ bool sm70_should_fuse_mul_mat(const ggml_tensor * ffn_up,
 struct ggml_cgraph;
 struct ggml_backend_cuda_context;
 int sm70_try_fuse(ggml_backend_cuda_context * cuda_ctx, ggml_cgraph * cgraph, int i);
+
+// GGML_CUDA_DISABLE_FUSION=1 turns every fusion off for A/B. Defined next to
+// the fusion it gates; ggml-cuda.cu calls it from graph_optimize.
+bool ggml_cuda_fusion_disabled();

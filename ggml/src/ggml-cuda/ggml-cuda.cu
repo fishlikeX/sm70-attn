@@ -3614,13 +3614,6 @@ static void ggml_backend_cuda_event_wait(ggml_backend_t backend, ggml_backend_ev
     }
 }
 
-// fusion can be turned off entirely for A/B (GGML_CUDA_DISABLE_FUSION=1); the
-// same flag also gates the alloc deps below
-static bool ggml_cuda_fusion_disabled() {
-    static const bool disabled = getenv("GGML_CUDA_DISABLE_FUSION") != nullptr;
-    return disabled;
-}
-
 static void ggml_backend_cuda_graph_optimize(ggml_backend_t backend, ggml_cgraph * cgraph, ggml_backend_graph_optimize_params * params) {
     ggml_backend_cuda_context * cuda_ctx = (ggml_backend_cuda_context *) backend->context;
 

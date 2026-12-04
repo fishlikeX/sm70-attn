@@ -159,7 +159,7 @@ bool sm70_should_fuse_mul_mat(const ggml_tensor * ffn_up,
 }
 
 // ---- extracted from ggml-cuda.cu lines 189-194 ----
-static bool ggml_cuda_fusion_disabled() {
+bool ggml_cuda_fusion_disabled() {
     static const bool disabled = getenv("GGML_CUDA_DISABLE_FUSION") != nullptr;
     return disabled;
 }
