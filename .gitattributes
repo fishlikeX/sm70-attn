@@ -1,1 +1,3 @@
 /README.md merge=ours
+vendor/wuffs/wuffs-v0.4.c linguist-generated=true -diff
+vendor/miniaudio/miniaudio.h linguist-generated=true

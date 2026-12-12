@@ -3,7 +3,6 @@
 #include "common.cuh"
 #include "graph.cuh"
 #include "ssm-scan.cuh"
-#include "sm70-gdn.cuh"
 #include "ggml-backend-impl.h"
 #include "dsv4-hc.cuh"
 #include "gated_delta_net.cuh"
@@ -1277,12 +1276,6 @@ int sm70_try_fuse(ggml_backend_cuda_context * cuda_ctx, ggml_cgraph * cgraph, in
                 return match.node_count - 1;
             }
         }
-    }
-
-    // q_rms/q_sc/k_rms/k_sc chain: mark for in-kernel l2norm (P1); the fused GDN
-    // itself launches at the GDN node, once the gate/beta/state inputs exist.
-    if (node->op == GGML_OP_RMS_NORM) {
-        sm70_gdn_match_prologue(cgraph, i);
     }
 
     // gated_delta_net -> cpy: scatter recurrent-state snapshots into the cache

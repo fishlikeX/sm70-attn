@@ -12,24 +12,31 @@ struct ggml_cuda_gated_delta_net_fused_cache {
     int64_t in_nb3[4] = {}; // seq stride in elements
 };
 
-// raw inputs of the q/k l2 normalization fused into the gated_delta_net kernel
-// (see sm70_gdn_match_prologue in sm70-gdn.cu); all strides are in elements
-struct ggml_cuda_gdn_prologue {
-    const float * q_raw; // rms_norm q src
-    const float * k_raw; // rms_norm k src
-    int64_t sq1, sq2, sq3;
-    int64_t sk1, sk2, sk3;
-    float   eps_q, scale_q;
-    float   eps_k, scale_k;
-};
-
 void ggml_cuda_op_gated_delta_net(ggml_backend_cuda_context & ctx, ggml_tensor * dst);
 
 // same op, but writes the snapshot(s) into the cache instead of dst (see ggml_cuda_try_gdn_cache_fusion)
 void ggml_cuda_op_gated_delta_net_fused_cache(ggml_backend_cuda_context & ctx, ggml_tensor * dst,
                                               ggml_cuda_gated_delta_net_fused_cache cache);
 
-// ggml_cuda_op_gated_delta_net_fused used to sit here: same op with the l2
-// normalization folded into the kernel. Upstream replaced the Prologue template
-// argument of gated_delta_net_cuda with replay, so the declaration was dropped
-// along with its implementation. Re-porting it is tracked in sm70-gdn.cu.
+// the inputs that the kernel computes itself: q and k as rms_norm + scale of the raw rows, beta as the sigmoid of
+// the logits, the gate as softplus(alpha + dt)*a. alpha has the strides of beta
+struct ggml_cuda_gated_delta_net_prologue {
+    const float * q;
+    const float * k;
+    int64_t       sq1, sq2, sq3; // head, token and seq strides of q and k in elements
+    float         eps;           // of the rms_norm
+    float         qk_scale;      // of the scale after it
+    const float * beta;
+    int64_t       sb1, sb2, sb3;
+    const float * alpha;
+    const float * dt;            // [H]
+    const float * a;             // [H]
+};
+
+// whether dst with these fused stores runs the kernel that takes the tokens one by one, the only one with a prologue
+bool ggml_cuda_gated_delta_net_prologue_supported(int device, const ggml_tensor * dst, const ggml_cuda_gated_delta_net_fused_cache & cache);
+
+// the gdn with the fused stores and the prologue (see ggml_cuda_try_fuse_gdn_prologue)
+void ggml_cuda_op_gated_delta_net_prologue(ggml_backend_cuda_context & ctx, ggml_tensor * dst,
+                                           ggml_cuda_gated_delta_net_fused_cache cache,
+                                           ggml_cuda_gated_delta_net_prologue pro);
