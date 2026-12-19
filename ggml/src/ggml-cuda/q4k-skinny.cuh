@@ -9,6 +9,7 @@
 #pragma once
 
 #include "common.cuh"
+#include "common-context.cuh"
 
 // Weights are repacked in place from the row-major K-quant layout (ne0 = K, ne1 = N) into:
 //   codes: [N/32][K/16][32][record_bytes] uint8 at data

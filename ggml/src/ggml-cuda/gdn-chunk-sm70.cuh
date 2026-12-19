@@ -1,6 +1,8 @@
 #pragma once
 
 #include "common.cuh"
+#include "common-arch.cuh"
+#include "common-context.cuh"
 
 // SM70 (Volta) chunked prefill for GATED_DELTA_NET (staged f16, TileLang/FlashQLA
 // kernels). Device kernels: gdn-chunk-sm70/gdn-chunk-*.cuh. The kernels are

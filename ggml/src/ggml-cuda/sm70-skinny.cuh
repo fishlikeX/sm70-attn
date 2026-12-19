@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common.cuh"
+#include "common-context.cuh"
 
 // The skinny wrappers (v100-skinny port) and their dispatch live in
 // sm70-skinny.cu so that ggml-cuda.cu keeps a single call site instead of three

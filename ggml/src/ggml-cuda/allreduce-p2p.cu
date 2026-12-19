@@ -1,4 +1,5 @@
 #include "allreduce-p2p.cuh"
+#include "common-context.cuh"
 #include "unary.cuh"
 
 #include <algorithm>

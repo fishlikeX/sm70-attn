@@ -1,6 +1,7 @@
 #include "sm70-fuse.cuh"
 
 #include "common.cuh"
+#include "common-context.cuh"
 #include "graph.cuh"
 #include "ssm-scan.cuh"
 #include "ggml-backend-impl.h"
@@ -41,8 +42,9 @@ bool sm70_should_fuse_mul_mat_vec_f(const ggml_tensor * tensor) {
 
     const int cc        = ggml_cuda_info().devices[ggml_cuda_get_device()].cc;
     const int warp_size = ggml_cuda_info().devices[ggml_cuda_get_device()].warp_size;
-    use_mul_mat_vec_f = use_mul_mat_vec_f && ggml_cuda_should_use_mmvf(src0, src1->type, cc, warp_size,
-        is_mul_mat_id ? src1->ne[2] : src1->ne[1], is_mul_mat_id);
+    use_mul_mat_vec_f = use_mul_mat_vec_f && ggml_cuda_should_use_mmvf(src0, src1->type, dst->type, cc, warp_size,
+        is_mul_mat_id ? src1->ne[2] : src1->ne[1], is_mul_mat_id,
+        is_mul_mat_id ? 1 : src1->ne[2]*src1->ne[3]);
 
     //we only support fusion for ncols_dst = 1
     if (tensor->op == GGML_OP_MUL_MAT && dst->ne[1] != 1) {

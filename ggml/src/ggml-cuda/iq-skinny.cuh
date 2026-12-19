@@ -28,6 +28,7 @@
 #pragma once
 
 #include "common.cuh"
+#include "common-context.cuh"
 #include "q-skinny-common.cuh"
 
 // ---- design-B f16 LUTs (4 KB + 128 B), one copy per translation unit ----
