@@ -1,0 +1,149 @@
+1CatRT
+Copyright (c) 2025-2026 1CatAI and contributors
+1CatRT as a whole is distributed under the MIT + NO CLAUDE License
+(MITNC-1.0, LicenseRef-MITNC-1.0). See LICENSE for the full terms.
+
+Clarification for Claude Code users (Section 2(c) of LICENSE)
+Using Claude Code alone does not make an independent user an excluded
+party. Users may connect Claude Code to 1CatRT for their own non-Anthropic
+purposes. This does not grant Anthropic or its affiliates any rights in
+the work.
+
+================================================================================
+Included source material and attributions
+================================================================================
+
+The MITNC-1.0 identifier in source headers covers 1CatRT's original code,
+including its Rust implementation. Third-party material retains its own
+copyright notices and license terms. This includes any contributions whose
+authors have licensed them separately.
+
+================================================================================
+1. Apache-2.0 material
+================================================================================
+
+The Apache License, Version 2.0 covers the files and portions listed in this
+section. Its full text is in LICENSES/Apache-2.0.txt.
+
+Independent contributions
+
+Peuqui contributed these four files under Apache-2.0 in #1993 and #1996.
+The license applies to each file in full.
+
+  csrc/sm70/comm/stream_sm_count.cu
+  csrc/sm70/kernels/common/func_attr_once.hpp
+  csrc/sm70/tests/test_dflash2_silu_rows.cu
+  csrc/sm70/tests/test_launch_validation.cu
+
+The Apache-2.0 terms also remain with the independently contributed portions
+of the following CUDA, C++, testing and build changes:
+
+  Peuqui   #1971, #1993, #1996
+  Leon     #1974, #1975
+  Jozkah   #1910, #1992
+
+vLLM project material
+Copyright contributors to the vLLM project
+https://github.com/vllm-project/vllm
+
+1CatAI wrote the Rust implementations of Gemma 4 MTP and vision. The source
+comments identify the vLLM-based Python code used for the ports. The upstream
+material retains its Apache-2.0 terms.
+
+  crates/onecat-models/src/gemma4/mtp.rs
+    vllm/model_executor/models/gemma4_mtp.py
+  crates/onecat-vision/src/gemma4_vit.rs
+    vllm/model_executor/models/gemma4_mm.py and gemma4_unified.py
+
+1CatAI adapted portions of the vLLM-based SM70 kernels for the 1CatRT runtime.
+The source headers identify the files containing these portions. Paths below
+are relative to csrc/sm70/.
+
+  comm/
+    nvlink_comm_common.cuh, nvlink_direct_push.cu, nvlink_fused_norm.cu,
+    nvlink_p2p_ll.cu
+  kernels/attention/
+    dflash2_ctx_attn.cu, paged_attn_common.cuh, qsa_dense_decode.cu,
+    qsa_prefill.cu, qsa_scorer.cu, qsa_sparse_decode_h1.cu
+  kernels/common/
+    sm70_common.cuh
+  kernels/gemm/
+    bf16_linear.cu, fp16_m8_packed.cu, fp8_lm_head.cu, fp8_qpn8_gemm.cu,
+    fp8_qpn8_mbatch.cuh, fp8_qpn8_splitk.cu, nvfp4_direct_push.cu,
+    nvfp4_qpn2_sota.cu, nvfp4_qpn2_sota.cuh
+  kernels/moe/
+    moe_router.cu, moe_router_generic.cuh, moe_router_m512.cuh,
+    skinny_moe_common.cuh, skinny_moe_fp8.cu, skinny_moe_nvfp4_prefill.cu,
+    skinny_moe_nvfp4_w2.cu, skinny_moe_qpn8.cu, skinny_moe_qpn8_w2.cu
+  kernels/norm_quant/
+    hc_1hop_tp4.cu, hc_1hop_tp4_batch.cu, hc_1hop_tp4_h2560.cu,
+    hc_dflash2_fused.cu, hc_dispatch.cu, hc_mix.cu, hc_pack.cu,
+    hc_prefill_peer.cu, rmsnorm.cu
+  kernels/ssm/
+    gdn_verify.cu
+
+The ports draw on csrc/custom_all_reduce.cuh and csrc/sm70_turbomind/ops/
+in 1CatAI/1CatRT at tag v1.6.1. Source comments identify individual kernels.
+
+TurboMind (LMDeploy)
+https://github.com/InternLM/lmdeploy
+The E2M1 decoders in kernels/gemm/nvfp4_qpn2_sota.cuh and
+kernels/moe/skinny_moe_common.cuh adapt the TurboMind-derived dequant8_tm
+implementation in skinny_moe_qpn_sm70.cu. The original conversion routine
+is cvt_f16x8_e2m1 in turbomind/kernels/attention/quantization.h.
+
+================================================================================
+2. GGML / llama.cpp lookup tables and v100-skinny kernels (MIT License)
+================================================================================
+
+The GGML lookup tables in crates/onecat-weights/src/gguf_dequant_iq/
+and csrc/sm70/kernels/gemm/gguf_codebooks.cuh include material from
+llama.cpp (https://github.com/ggml-org/llama.cpp/blob/master/ggml/src/ggml-common.h).
+Upstream license at https://github.com/ggml-org/llama.cpp/blob/master/LICENSE
+
+The QPN2, QPN8, packed M8 and Skinny MoE kernels include material derived
+from dnv2003/v100-skinny (https://github.com/dnv2003/v100-skinny). The
+QPN8 layout also draws on the block-scale adaptation in haohervchb/sglang-V100.
+
+MIT License
+
+Copyright (c) 2023-2026 The ggml authors
+Copyright (c) 2026 v100-skinny contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+3. NVIDIA CUDA Toolkit Runtime Libraries (Optional Portable Bundles)
+================================================================================
+
+This source repository and thin binary archives created with
+`tools/v2/package_release.sh --thin` do NOT contain NVIDIA proprietary
+libraries.
+
+When portable binary archives are built with `tools/v2/package_release.sh`
+(or `--bundle-cuda`), the resulting archive includes NVIDIA CUDA 12 runtime
+shared libraries (`libcudart.so.12`, `libcublas.so.12`, `libcublasLt.so.12`).
+Use and redistribution of those NVIDIA binaries are subject to the
+NVIDIA CUDA Toolkit End User License
+Agreement (EULA), Attachment A (Redistributable Code):
+https://docs.nvidia.com/cuda/eula/index.html
+
+Distributors who publish portable archives must ensure compliance with the
+NVIDIA CUDA Toolkit EULA or publish `--thin` archives that rely on a
+user-installed NVIDIA CUDA 12 runtime.

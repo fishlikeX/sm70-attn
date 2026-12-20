@@ -23,6 +23,12 @@ extern bool   ggml_cuda_sm70_d256_supported(int cc, const ggml_tensor * dst);
 extern size_t ggml_cuda_sm70_d256_alloc_size(const ggml_tensor * dst);
 extern void   ggml_cuda_flash_attn_ext_sm70_d256(ggml_backend_cuda_context & ctx, ggml_tensor * dst);
 
+// sm70-attn plugin: 1CatRT D256 prefill port (sm70-1cat-d256-prefill.cu).
+// Engine gate: LLAMA_SM70_D256_ENGINE=1cat-bm96.
+extern bool   ggml_cuda_sm70_1cat_supported(int cc, const ggml_tensor * dst);
+extern size_t ggml_cuda_sm70_1cat_alloc_size(const ggml_tensor * dst);
+extern void   ggml_cuda_flash_attn_ext_sm70_1cat(ggml_backend_cuda_context & ctx, ggml_tensor * dst);
+
 
 template <int ncols1>
 __launch_bounds__(FATTN_KQ_STRIDE/2, 1)
@@ -898,6 +904,7 @@ enum best_fattn_kernel {
     BEST_FATTN_KERNEL_VEC     = 100,
     BEST_FATTN_KERNEL_MMA_F16 = 400,
     BEST_FATTN_KERNEL_SM70_D256 = 500, // sm70-attn plugin (fattn-sm70-d256.cu)
+    BEST_FATTN_KERNEL_SM70_1CAT = 501, // sm70-attn plugin (sm70-1cat-d256-prefill.cu, env-gated)
 };
 
 // sm70-attn plugin: route (SM70 + D256 + causal mask + prefill) to the SM70 D256 kernel.
@@ -1143,6 +1150,10 @@ static best_fattn_kernel ggml_cuda_get_best_fattn_kernel(const int device, const
     const best_fattn_kernel tile_kernel = Q->ne[0] == 576 && gqa_ratio % 4 != 0 ? BEST_FATTN_KERNEL_NONE : BEST_FATTN_KERNEL_TILE;
 
     if (volta_mma_available(cc) && Q->ne[0] != 40 && Q->ne[0] != 72) {
+        // sm70-attn hook: 1CatRT D256 prefill port (env-gated, LLAMA_SM70_D256_ENGINE=1cat-bm96).
+        if (ggml_cuda_sm70_1cat_supported(cc, dst)) {
+            return BEST_FATTN_KERNEL_SM70_1CAT;
+        }
         // sm70-attn hook: D256 prefill on SM70 -> bespoke kernel (see fattn-sm70-d256.cu).
         if (sm70_d256_supported(cc, dst)) {
             return BEST_FATTN_KERNEL_SM70_D256;
@@ -1237,6 +1248,9 @@ size_t ggml_cuda_flash_attn_ext_get_alloc_size(int device, const ggml_tensor * d
     // extras needed (the launcher dequants K/V itself when the cache is q4_0).
     if (kernel == BEST_FATTN_KERNEL_SM70_D256) {
         return ggml_cuda_sm70_d256_alloc_size(dst);
+    }
+    if (kernel == BEST_FATTN_KERNEL_SM70_1CAT) {
+        return ggml_cuda_sm70_1cat_alloc_size(dst);
     }
 
     bool need_f16_K = false;
@@ -1365,6 +1379,9 @@ void ggml_cuda_flash_attn_ext(ggml_backend_cuda_context & ctx, ggml_tensor * dst
             break;
         case BEST_FATTN_KERNEL_SM70_D256:
             ggml_cuda_flash_attn_ext_sm70_d256(ctx, dst);
+            break;
+        case BEST_FATTN_KERNEL_SM70_1CAT:
+            ggml_cuda_flash_attn_ext_sm70_1cat(ctx, dst);
             break;
     }
     sm70_dump_attn_output(ctx, dst);
