@@ -49,12 +49,22 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def _catalog() -> dict:
-    for base in (_HERE, getattr(sys, "_MEIPASS", _HERE)):
+    # frozen exe: prefer an external sm70_env.json next to the exe, so the
+    # catalog can be edited without rebuilding the bundle; fall back to the copy
+    # packed into _MEIPASS.
+    bases = []
+    if getattr(sys, "frozen", False):
+        bases.append(os.path.dirname(os.path.abspath(sys.executable)))
+    bases.append(_HERE)
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass and meipass not in bases:
+        bases.append(meipass)
+    for base in bases:
         path = os.path.join(base, "sm70_env.json")
         if os.path.isfile(path):
             with open(path, encoding="utf-8") as f:
                 return json.load(f)
-    raise FileNotFoundError("sm70_env.json not found next to sm70_config.py")
+    raise FileNotFoundError("sm70_env.json not found next to sm70_config.py / sm70gui.exe")
 
 
 _CATALOG = _catalog()
