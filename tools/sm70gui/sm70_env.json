@@ -15,6 +15,13 @@
       "desc_zh": "D256 注意力的总开关。0 = 整条走 stock 路径（逐位一致），用于 A/B 和排障。"
     },
     {
+      "name": "LLAMA_SM70_D256_ENGINE", "default": "", "kind": "enum",
+      "choices": ["", "1cat-bm96", "1cat-v37"],
+      "group": "d256", "tier": "common", "risk": "careful",
+      "desc": "D256 prefill engine. Empty = built-in Split-D kernel (default, unchanged from earlier builds). 1cat-bm96 = 1CatRT BM96/BN32 12-warp no-Split-D kernel. 1cat-v37 = 1CatRT v37 128x128 Split-KV kernel (L1-resident Q; 1CatRT's preferred single-sequence prefill engine). Both 1CatRT engines use the staged f16 KV mirror and round output through f16; decode and tail tokens stay on the existing kernels. Measured 2x V100 TP2, 22k prompt: Split-D 669.4 / bm96 664.8 / v37 677.6 tok/s. Set back to empty if a near-tie prompt diverges from the default engine.",
+      "desc_zh": "D256 预填充引擎。留空 = 内置 Split-D 内核（默认，行为与此前构建一致）。1cat-bm96 = 1CatRT BM96/BN32 12-warp No-Split-D 内核；1cat-v37 = 1CatRT v37 128×128 Split-KV 内核（Q 常驻 L1，1CatRT 单序列预填充的首选）。两个 1CatRT 引擎都走 staged f16 KV 镜像、输出经 f16 再转回 f32；decode 和尾块仍走现有内核。2×V100 TP2、22k prompt 实测：Split-D 669.4 / bm96 664.8 / v37 677.6 tok/s。若近似平手 prompt 与默认引擎结果分叉，改回留空即可。"
+    },
+    {
       "name": "LLAMA_SM70_D256_Q4_DIRECT", "default": "0", "kind": "bool",
       "group": "d256", "tier": "common", "risk": "careful",
       "desc": "Read q4_0 K/V as raw blocks inside the prefill kernel: drops the f16 mirror (~470 MB/card at 229k) for ~4% slower prefill.",

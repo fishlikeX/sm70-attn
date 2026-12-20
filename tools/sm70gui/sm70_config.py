@@ -445,6 +445,11 @@ def check(model: dict | None, args: dict, env: dict) -> list[str]:
         np_ = int(args.get("np") or 1)
     except (TypeError, ValueError):
         np_ = 1
+    eng = str(env.get("LLAMA_SM70_D256_ENGINE", "") or "")
+    if eng and str(env.get("LLAMA_SM70_D256", "1")) == "0":
+        warns.append("LLAMA_SM70_D256_ENGINE 已选但 LLAMA_SM70_D256=0：总开关关闭时新预填充引擎不会生效。")
+    if eng and np_ > 1:
+        warns.append("np > 1：1CatRT 新预填充引擎只支持单序列纯因果掩码；多槽混合批下请把引擎留空（走 Split-D 的 mask 驱动路径）。")
     if np_ > 1 and str(env.get("LLAMA_SM70_D256", "1")) != "0":
         # Multi-slot is no longer a blanket fallback: with a unified pool the
         # prefill kernels switch to the mask-driven path, decode stays stock.
