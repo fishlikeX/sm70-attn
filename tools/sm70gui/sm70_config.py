@@ -100,7 +100,7 @@ ARG_FIELDS = [
          choices=["f16", "q8_0", "q4_0", "q5_1"], label="V cache type", label_zh="V 缓存类型", group="kv"),
     dict(key="port", flag="--port", kind="int", label="Server port", label_zh="服务器端口", group="server"),
     dict(key="host", flag="--host", kind="text",
-         label="Listen host (0.0.0.0 = all)", label_zh="监听地址（0.0.0.0 = 开放虚拟机）", group="server"),
+         label="Listen host (0.0.0.0 = all interfaces)", label_zh="监听地址（0.0.0.0 = 所有网卡）", group="server"),
     # rendered inside the Model card, in this order: folder, file, draft file, name
     # rendered inside the Model card, after the model file: vision head, draft, name
     dict(key="mmproj", flag="--mmproj", kind="text", card="model", group="model",
