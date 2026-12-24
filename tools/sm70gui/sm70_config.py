@@ -460,17 +460,27 @@ def check(model: dict | None, args: dict, env: dict) -> list[str]:
     except (TypeError, ValueError):
         np_ = 1
     eng = str(env.get("LLAMA_SM70_D256_ENGINE", "") or "")
-    if eng and str(env.get("LLAMA_SM70_D256", "1")) == "0":
-        warns.append("LLAMA_SM70_D256_ENGINE 已选但 LLAMA_SM70_D256=0：总开关关闭时新预填充引擎不会生效。")
     if eng and np_ > 1:
-        warns.append("np > 1：1CatRT 新预填充引擎只支持单序列纯因果掩码；多槽混合批下请把引擎留空（走 Split-D 的 mask 驱动路径）。")
+        warns.append("np > 1：1CatRT 引擎只接管单流布局（Q/K/V 与 f16 mask 的 ne[3]=1、无 max_bias/logit_softcap）"
+                     "且满足形状阈值的预填充批（bm96 要求 q_len≥256；v37 要求 q_len≥64、kv_len≥512 且 q_len×GQA≥256）；"
+                     "不满足条件的批次自动回落到 Split-D 或原版路径（1Cat 引擎不受 LLAMA_SM70_D256=0 关闭）。")
     if np_ > 1 and str(env.get("LLAMA_SM70_D256", "1")) != "0":
-        # Multi-slot is no longer a blanket fallback: with a unified pool the
-        # prefill kernels switch to the mask-driven path, decode stays stock.
-        warns.append("np > 1：统一 KV 池下预填充走 mask 驱动（service 端自动置 "
-                     "LLAMA_SM70_D256_MULTI_SEQ=1，无需手动）；未开 -kvu 的 per-seq 混批"
-                     "（Q/K 的 ne[3] > 1）仍回落 stock；解码一律回落 stock。")
+        # With a unified pool (-kvu) prefill switches to the mask-driven path;
+        # decode uses it too only when D256_DECODE=1 and shape/KV gates pass.
+        warns.append("np > 1：统一 KV 池（-kvu）下服务端自动置 LLAMA_SM70_D256_MULTI_SEQ=1，D256 预填充走 mask 驱动；"
+                     "解码在默认 D256_DECODE=0 下走原版（若开启 D256_DECODE=1 且满足 head_dim=256、GQA 6/8、f16/q4_0 KV 等条件，"
+                     "也可走 mask 驱动 TC 解码）。未开 -kvu 的 per-seq 多流缓存（ne[3]>1）不满足 mask 条件，回落原版路径。")
+    ar = str(env.get("GGML_CUDA_ALLREDUCE", "") or "")
+    if ar and ar not in ("nccl", "internal", "none"):
+        warns.append(f"GGML_CUDA_ALLREDUCE={ar} 不是代码识别的值（仅支持 nccl / internal / none）：会打印 unknown 警告并回退为 none"
+                     "（关闭跨卡归约）。请改回留空（平台默认）。")
     if str(args.get("split_mode")) == "tensor":
+        if ar == "none":
+            warns.append("split mode = tensor 与 GGML_CUDA_ALLREDUCE=none 组合会关闭跨卡归约，张量并行结果将错误；请改回留空或 internal。")
+        spec = str(args.get("spec_type", "none"))
+        if spec in ("draft-dflash", "draft-dflash2"):
+            warns.append("draft-dflash 与 split_mode=tensor（-sm tensor）不兼容：启动即触发 ggml-backend-meta.cpp 断言失败。"
+                         "请把 split_mode 改为 none（单卡），或把投机改为 draft-mtp / none。")
         n = len([x for x in str(env.get("CUDA_VISIBLE_DEVICES", "")).split(",") if x != ""])
         if n < 2:
             warns.append(f"split mode = tensor 需要 ≥2 张卡，当前启用 {n} 张（会退化成单卡）。")

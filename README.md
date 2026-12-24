@@ -455,14 +455,14 @@ nvidia-smi --query-gpu=index,name,memory.used,driver_model.current --format=csv
 
 ## 6. 环境变量参考
 
-下面的默认值全部直接读自当前源码（并与 `tools/sm70gui/sm70_env.json` 交叉核对；个别 GUI 描述文字写于旧规则时期，**以本表代码事实为准**——例如 GUI 目录里 `GGML_SM70_MMVQ_VOLTA` 仍写 `ncols 2..6`、`LLAMA_SM70_D256_DEBUG` 默认值仍写 `0`、`GGML_CUDA_ALLREDUCE` 默认值仍写 `auto`，而代码里三者分别已扩展到 `nc` 2..12、不设变量默认打有限条摘要、根本不识别 `auto` 字符串）。
+下面的默认值全部直接读自当前源码，并与 GUI 的环境变量目录（`tools/sm70gui/sm70_env.json`，已同步按源码核准）保持一致。当代码默认行为是“由 server 推导”或“不设环境变量”时，GUI 目录的默认列也对应使用空字符串（表示 GUI 不导出该变量，交由服务端/代码走默认分支）。
 
 ### 注意力 —— D256 家族
 
 | 变量 | 代码默认值 | 作用说明 |
 |---|:---:|---|
-| `LLAMA_SM70_D256` | `1` | D256 总开关。源码判断首字符是否等于 `'0'`（`e[0] == '0'`）：设 `0` 则 D256 形状全部走原版 FA 路径，设 `1`（默认）启用 D256 |
-| `LLAMA_SM70_D256_ENGINE` | 空 | 预填充引擎选择：留空 = 内置 Split-D D256；`1cat-bm96`（或 `1cat`）= 1CatRT BM96/BN32 引擎；`1cat-v37` = 1CatRT v37 128×128 Split-KV 引擎。两个 1CatRT 引擎都走 staged f16 KV 镜像并需满足 `head_dim=256` 条件 |
+| `LLAMA_SM70_D256` | `1` | 内置 D256 注意力总开关（源码判断首字符 `e[0] == '0'`）：设 `0` 让内置 D256 预填充（及 D256 TC 解码）回落到原版 FA。它不会关闭 Volta MMVQ 或快速去量化（完整原版内核 A/B 需同时设 `GGML_SM70_MMVQ_VOLTA=0`），也不会关闭显式选择的 1Cat 引擎（见下行） |
+| `LLAMA_SM70_D256_ENGINE` | 空 | 预填充引擎选择：留空 = 内置 Split-D D256；`1cat-bm96`（或别名 `1cat`）= 1CatRT BM96/BN32 引擎（`q_len>=256`）；`1cat-v37` = 1CatRT v37 128×128 Split-KV 引擎（`q_len>=64`、`kv_len>=512` 且 `q_len×GQA>=256`）。两者都走 staged f16 KV 镜像并要求 `head_dim=256` 等条件，且由本开关独立控制——在 `fattn.cu` 中先于 D256 检查，不受 `LLAMA_SM70_D256=0` 关闭 |
 | `LLAMA_SM70_D256_DECODE` | `0` | 开启 D256 张量核 decode，接管满足条件的验证批（`w >= 2`、GQA 比 6 或 8、KV 为 `f16`/`q4_0`、`head_dim=256`）；`w=1` 恒走原版 |
 | `LLAMA_SM70_D256_DEC_WMAX` | 由 server 推导 | 环境变量未设时，`tools/server/server.cpp` 自动设为 `min(n_parallel * (1 + draft_n_max), 8)`（投机关闭时 `drafts=0`，`-np 1` 时为 `1`；`-np 1`、`n_max=3` 时为 `4`）。绕过 server 直接在 backend 单独用时，代码内默认值是 `8`；`wmax <= 0` 表示不设上限。仅在 `LLAMA_SM70_D256_DECODE=1` 时有意义 |
 | `LLAMA_SM70_D256_Q4_DIRECT` | `0` | 预填充核内直读 `q4_0` KV 块（不建 f16 镜像）；省镜像显存，预填充慢约 4% |

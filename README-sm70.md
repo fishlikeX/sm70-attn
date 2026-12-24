@@ -455,14 +455,14 @@ Every item in this table was re-checked in code or reproduced on this machine du
 
 ## 6. Environment variables
 
-Defaults below are taken directly from current source files (cross-checked against `tools/sm70gui/sm70_env.json`; where GUI description text predates current code, this table follows the code — e.g. GUI catalog text still lists `ncols 2..6` for `GGML_SM70_MMVQ_VOLTA`, default `0` for `LLAMA_SM70_D256_DEBUG`, and `auto` for `GGML_CUDA_ALLREDUCE`, whereas code covers `nc` 2..12, defaults to a bounded summary probe, and treats `auto` as an unknown value disabling allreduce).
+Defaults below are taken directly from current source files and match the GUI environment catalog (`tools/sm70gui/sm70_env.json`, audited against the same source). Where code default behavior is "derived by llama-server" or "variable unset", the GUI catalog also uses an empty default string (meaning the GUI does not export that variable and lets the server/code take its default branch).
 
 ### Attention — D256 family
 
 | Variable | Default (code) | Effect |
 |---|:---:|---|
-| `LLAMA_SM70_D256` | `1` | Master switch for D256 prefill (`1`) and D256 dispatch (`0` = stock FA path for D256 shapes). Read via first char `== '0'`, so `0` disables |
-| `LLAMA_SM70_D256_ENGINE` | *(empty)* | Prefill engine selector: empty = built-in Split-D D256; `1cat-bm96` (or `1cat`) = 1CatRT BM96/BN32 engine; `1cat-v37` = 1CatRT v37 128×128 Split-KV engine. Both 1CatRT engines use staged f16 KV mirror and `head_dim=256` eligibility |
+| `LLAMA_SM70_D256` | `1` | Master switch for built-in D256 attention (code disables on `e[0] == '0'`): `0` routes built-in D256 prefill (and D256 TC decode) to stock FA. It does not disable Volta MMVQ or fast dequant (set `GGML_SM70_MMVQ_VOLTA=0` too for full stock-kernel A/B) and does not turn off explicitly selected 1Cat engines (next row) |
+| `LLAMA_SM70_D256_ENGINE` | *(empty)* | Prefill engine selector: empty = built-in Split-D D256; `1cat-bm96` (or alias `1cat`) = 1CatRT BM96/BN32 engine (`q_len>=256`); `1cat-v37` = 1CatRT v37 128×128 Split-KV engine (`q_len>=64`, `kv_len>=512` and `q_len×GQA>=256`). Both use staged f16 KV mirror and require `head_dim=256` etc., and are gated by this switch independently of `LLAMA_SM70_D256` — checked before D256 in `fattn.cu`, so `LLAMA_SM70_D256=0` does not turn them off |
 | `LLAMA_SM70_D256_DECODE` | `0` | Enable D256 tensor-core decode for eligible verify batches (`w >= 2`, GQA 6 or 8, KV `f16`/`q4_0`, `head_dim=256`). `w=1` stays stock |
 | `LLAMA_SM70_D256_DEC_WMAX` | server-derived | When unset, `tools/server/server.cpp` sets it to `min(n_parallel * (1 + draft_n_max), 8)` (or `1` when spec is off, so `w>=2` won't route unless width fits; with `-np 1` and `n_max=3` → `4`). Read directly in backend standalone, fallback default is `8`. `wmax <= 0` means no ceiling. Only matters when `LLAMA_SM70_D256_DECODE=1` |
 | `LLAMA_SM70_D256_Q4_DIRECT` | `0` | Prefill reads `q4_0` KV blocks in-kernel (no staged f16 mirror); trades ~4% prefill speed for mirror VRAM |

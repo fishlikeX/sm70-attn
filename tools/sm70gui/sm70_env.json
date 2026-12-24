@@ -11,33 +11,33 @@
     {
       "name": "LLAMA_SM70_D256", "default": "1", "kind": "bool",
       "group": "d256", "tier": "common", "risk": "safe",
-      "desc": "Master switch for the D256 attention kernels. 0 = the stock path end to end (bit-identical), for A/B and troubleshooting.",
-      "desc_zh": "D256 注意力的总开关。0 = 整条走 stock 路径（逐位一致），用于 A/B 和排障。"
+      "desc": "Master switch for the built-in D256 attention kernels (code disables on first char '0'). Set 0 to route built-in D256 prefill (and D256 TC decode) to stock FA. It does NOT disable Volta MMVQ or fast dequant kernels, and it does NOT override an explicit LLAMA_SM70_D256_ENGINE choice (1cat-bm96 / 1cat-v37 are dispatched before D256 and gated by their own switch). For full stock-kernel A/B also set GGML_SM70_MMVQ_VOLTA=0.",
+      "desc_zh": "内置 D256 注意力内核的总开关（源码按首字符是否为 '0' 判定关闭）。设 0 让内置 D256 预填充（及 D256 TC 解码）回落到原版 FA；它不会关闭 Volta MMVQ 或快速去量化，也不会关掉已显式选择的 LLAMA_SM70_D256_ENGINE 引擎（1cat 引擎在 fattn.cu 里先于 D256 检查、由自身开关控制）。要做完全原版内核 A/B 请同时设 GGML_SM70_MMVQ_VOLTA=0。"
     },
     {
       "name": "LLAMA_SM70_D256_ENGINE", "default": "", "kind": "enum",
       "choices": ["", "1cat-bm96", "1cat-v37"],
       "group": "d256", "tier": "common", "risk": "careful",
-      "desc": "D256 prefill engine. Empty = built-in Split-D kernel (default, unchanged from earlier builds). 1cat-bm96 = 1CatRT BM96/BN32 12-warp no-Split-D kernel. 1cat-v37 = 1CatRT v37 128x128 Split-KV kernel (L1-resident Q; 1CatRT's preferred single-sequence prefill engine). Both 1CatRT engines use the staged f16 KV mirror and round output through f16; decode and tail tokens stay on the existing kernels. Measured 2x V100 TP2, 22k prompt: Split-D 669.4 / bm96 664.8 / v37 677.6 tok/s. Set back to empty if a near-tie prompt diverges from the default engine.",
-      "desc_zh": "D256 预填充引擎。留空 = 内置 Split-D 内核（默认，行为与此前构建一致）。1cat-bm96 = 1CatRT BM96/BN32 12-warp No-Split-D 内核；1cat-v37 = 1CatRT v37 128×128 Split-KV 内核（Q 常驻 L1，1CatRT 单序列预填充的首选）。两个 1CatRT 引擎都走 staged f16 KV 镜像、输出经 f16 再转回 f32；decode 和尾块仍走现有内核。2×V100 TP2、22k prompt 实测：Split-D 669.4 / bm96 664.8 / v37 677.6 tok/s。若近似平手 prompt 与默认引擎结果分叉，改回留空即可。"
+      "desc": "D256 prefill engine selector (empty = built-in Split-D kernel, not exported). 1cat-bm96 = 1CatRT BM96/BN32 12-warp no-Split-D kernel (code also accepts alias '1cat'); takes prefill shapes with q_len >= 256. 1cat-v37 = 1CatRT v37 128x128 Split-KV kernel; takes shapes with q_len >= 64, kv_len >= 512 and q_len x GQA >= 256. Both require Volta, head_dim = 256, f32 Q, f16 mask with ne[3] == 1, single-stream Q/K/V (ne[3] == 1), integer GQA ratio, no max_bias/logit_softcap, KV in f16/q4_0/q8_0 (quantized KV staged via f16 mirror, output rounded through f16). Non-eligible batches, tails and decode stay on Split-D / stock kernels. Gated independently of LLAMA_SM70_D256.",
+      "desc_zh": "D256 预填充引擎选择（留空 = 内置 Split-D 内核，不导出该变量）。1cat-bm96 = 1CatRT BM96/BN32 12-warp no-Split-D 内核（源码也认别名 '1cat'），接管 q_len ≥ 256 的预填充形状；1cat-v37 = 1CatRT v37 128×128 Split-KV 内核，接管 q_len ≥ 64、kv_len ≥ 512 且 q_len×GQA ≥ 256 的形状。两者都要求 Volta、head_dim=256、f32 Q、f16 mask 且 mask 的 ne[3]=1、Q/K/V 单流（ne[3]=1）、整数 GQA 比、无 max_bias/logit_softcap、KV 为 f16/q4_0/q8_0（量化 KV 经 f16 镜像暂存，输出经 f16 舍入）。不满足条件的批、尾块与 decode 回落到 Split-D 或原版内核。是否启用由本开关独立决定，不受 LLAMA_SM70_D256=0 关闭。"
     },
     {
       "name": "LLAMA_SM70_D256_Q4_DIRECT", "default": "0", "kind": "bool",
       "group": "d256", "tier": "common", "risk": "careful",
-      "desc": "Read q4_0 K/V as raw blocks inside the prefill kernel: drops the f16 mirror (~470 MB/card at 229k) for ~4% slower prefill.",
-      "desc_zh": "预填充侧 q4_0 K/V 核内直读，省掉 f16 mirror（229k 约 470 MB/卡），代价约 4% 预填充。"
+      "desc": "Read q4_0 K/V as raw blocks inside the D256 prefill kernel: drops the f16 KV mirror (~470 MB/card at 229k) for ~4% slower prefill (measured). Only active when D256 prefill itself is eligible (head_dim=256 etc.).",
+      "desc_zh": "D256 预填充内核内直读 q4_0 K/V 块：省掉 f16 KV 镜像（229k 约省 470 MB/卡），代价是预填充慢约 4%（项目实测）。仅在 D256 预填充本身满足准入条件（head_dim=256 等）时生效。"
     },
     {
       "name": "LLAMA_SM70_D256_Q8_DIRECT", "default": "0", "kind": "bool",
       "group": "d256", "tier": "common", "risk": "careful",
-      "desc": "Same for q8_0 K/V (bit-identical to the staged mirror); ~9% slower prefill at 174k. For VRAM-tight setups.",
-      "desc_zh": "q8_0 K/V 核内直读（与 staged mirror 逐位一致），174k 预填充慢约 9%；显存吃紧时才用。"
+      "desc": "Same for q8_0 K/V (rounding bit-identical to the staged f16 mirror): ~9% slower prefill at 174k in historical measurements. For VRAM-tight setups only; requires D256 prefill eligibility.",
+      "desc_zh": "q8_0 K/V 同理（舍入与 staged f16 镜像逐位一致）：历史 174k 测量预填充慢约 9%。仅在显存吃紧时使用，且需满足 D256 预填充准入条件。"
     },
     {
       "name": "LLAMA_SM70_D256_DECODE", "default": "0", "kind": "bool",
       "group": "d256", "tier": "common", "risk": "careful",
-      "desc": "Decode through the D256 tensor-core kernel. It only pays for speculation widths w>=2; w=1 stays on the stock path.",
-      "desc_zh": "解码走 D256 张量核心 kernel。只有投机验证宽度 w≥2 才有收益；w=1 仍走 stock。"
+      "desc": "Enable the D256 tensor-core decode kernel (code checks first char '1'; default OFF). Takes only verify/speculation widths w >= 2 with head_dim = 256, GQA ratio 6 or 8, KV in f16 or q4_0, and w <= LLAMA_SM70_D256_DEC_WMAX. Width w = 1 always stays on stock VEC decode. Off by default: in current Qwen3.8 n_max=3 chat tests it tied with the default path.",
+      "desc_zh": "开启 D256 张量核心解码内核（源码按首字符 '1' 开启，默认关）。只接管验证/投机宽度 w ≥ 2、且满足 head_dim=256、GQA 比 6 或 8、KV 为 f16 或 q4_0、w ≤ LLAMA_SM70_D256_DEC_WMAX 的批次；w = 1 恒走原版 VEC 解码。默认关：本轮 Qwen3.8 n_max=3 聊天实测中它与默认路径基本持平。"
     },
     {
       "name": "LLAMA_SM70_D256_DEC_Q4", "default": "0", "kind": "bool",
@@ -48,8 +48,8 @@
     {
       "name": "LLAMA_SM70_SKINNY", "default": "0", "kind": "enum", "choices": ["0", "1", "2"],
       "group": "skinny", "tier": "common", "risk": "careful",
-      "desc": "k-quant repack. 0 off; 1 in-place (+10% prefill, -28% decode); 2 side-buffer copy (+9% prefill, decode unchanged, a second copy of the weights in VRAM). Also the gate for IQ_SKINNY.",
-      "desc_zh": "k-quant 瘦身。0 关；1 原地重排（+10% 预填充、解码 -28%）；2 侧缓冲副本（+9% 预填充、解码不变，多一整份权重显存）。也是 IQ_SKINNY 的前提。"
+      "desc": "K-quant repack (Q2_K..Q6_K). 0 = off (default); 1 = legacy in-place repack everywhere (+~10% pp512 but -28% tg128 per locked-clock A/B notes); 2 (any value other than 0/1 also maps to 2) = side-buffer repack used only for M > 64 (+~9% prefill there, decode unchanged, but keeps a full second copy of quantized weights in VRAM). Also the gate for IQ_SKINNY.",
+      "desc_zh": "k-quant 权重重排（Q2_K–Q6_K）。0 = 关（默认）；1 = 原地重排（锁定频率 A/B 记录 pp512 +10%、tg128 -28%）；2（非 0/1 的值也归到 2）= 侧缓冲重排，仅用于 M > 64（此处预填充约 +9%、decode 不变，但显存里多放一整份量化权重副本）。同时是 IQ_SKINNY 的前提。"
     },
     {
       "name": "LLAMA_SM70_IQ_SKINNY", "default": "0", "kind": "bool",
@@ -66,8 +66,8 @@
     {
       "name": "GGML_SM70_MMVQ_VOLTA", "default": "1", "kind": "bool",
       "group": "kernel", "tier": "common", "risk": "safe",
-      "desc": "Volta multi-column shared-decode MMVQ for speculative verify (MTP verify, ncols 2..6, i.e. spec-draft-n-max 1..5). Targets IQ3_S / IQ3_XXS (main), plus selected IQ4_XS / Q2_K and large Q4_K matrices; unsupported types, shapes and ncols=1 automatically fall back to stock MMVQ. Single V100, Qwen3.8-27B IQ3_S: greedy n_max=3 tg 64.89 -> 70.32 tok/s (+8.4%, same mean_len and output text), n_max=2 +10.3%, n_max=5 +5.4%. 0 = force all stock MMVQ for A/B and troubleshooting.",
-      "desc_zh": "Volta 多列共享解码 MMVQ，用于投机验证（MTP verify，ncols 2..6，对应最大草稿数 1..5）。主力覆盖 IQ3_S / IQ3_XXS，另含部分 IQ4_XS / Q2_K 与大矩阵 Q4_K；未覆盖的量化类型、形状及 ncols=1 自动回退原版 MMVQ（非投机解码不变）。单卡 V100、Qwen3.8-27B IQ3_S 实测：贪心 n_max=3 从 64.89 升至 70.32 tok/s（+8.4%，mean_len 与输出文本不变），n_max=2 +10.3%，n_max=5 +5.4%。0 = 强制全部走原版 MMVQ，用于 A/B 与排障。"
+      "desc": "Volta multi-column DP4A shared-decode MMVQ for verify batches (nc >= 2; non-speculative nc = 1 decode is untouched). Covers base IQ3_S / IQ3_XXS / IQ4_XS / Q2_K / Q4_K rules plus 101 exact (type, nc, K, M) extension rules across nc = 2..12 for 8 types (IQ3_S, IQ3_XXS, IQ4_XS, Q4_K, Q3_K, Q8_0, Q2_K, Q6_K). Hook runs before stock MMVQ/MMQ choice so shapes stock routes to MMQ can also use it; unlisted shapes and nc = 1 fall back automatically. Set 0 to force stock dispatch. Current-build single-V100 pure-code DFlash test (n_max=6): E2E tg 88.82 -> 99.35 t/s; all 101 selected kernels beat stock by >=3% in interleaved microbenchmarks (median 1.15x).",
+      "desc_zh": "Volta 多列 DP4A 共享解码 MMVQ，用于投机验证批（nc ≥ 2；非投机 nc=1 解码完全不受影响）。覆盖基础 IQ3_S / IQ3_XXS / IQ4_XS / Q2_K / Q4_K 规则，外加 101 条精确 (type, nc, K, M) 扩展规则，覆盖 8 种类型（IQ3_S、IQ3_XXS、IQ4_XS、Q4_K、Q3_K、Q8_0、Q2_K、Q6_K），nc 覆盖 2–12；钩子位于原版 MMVQ/MMQ 分流之前，因此原版走 MMQ 的赢格也能接管，未列出的形状与 nc=1 自动回退。设 0 强制走原版派发。当前构建单卡纯代码 DFlash 实测（n_max=6）：E2E tg 88.82 → 99.35 t/s；101 条入选内核在同轮交错微基准中每条均快于原版 ≥3%（中位 1.15×）。"
     },
     {
       "name": "LLAMA_SM70_SPLITKV3_MIN_KV", "default": "2048", "kind": "int",
@@ -78,8 +78,8 @@
     {
       "name": "LLAMA_SM70_D256_SPLITS", "default": "0", "kind": "int",
       "group": "d256", "tier": "advanced", "risk": "careful",
-      "desc": "Cap on decode KV splits. 0 = automatic (kv_len/920, up to 48); maximum 256.",
-      "desc_zh": "解码 KV 切分上限覆盖。0 = 自动（kv_len/920，上限 48）；最大 256。"
+      "desc": "KV-split cap override for the D256 TC decode kernel only (active only when LLAMA_SM70_D256_DECODE=1 and the decode batch is eligible). 0 = automatic min(max(kv_len/920, 1), 48); values > 0 replace cap 48 with min(value, 256). Split count is always >= 1.",
+      "desc_zh": "D256 TC 解码内核的 KV 切分上限覆盖（仅在 LLAMA_SM70_D256_DECODE=1 且解码批满足准入时生效）。0 = 自动按 min(max(kv_len/920, 1), 48) 取值；设 >0 时把上限 48 替换为 min(该值, 256)。切分数始终 ≥1。"
     },
     {
       "name": "CUDA_VISIBLE_DEVICES", "default": "", "kind": "text", "derived": true,
@@ -88,10 +88,17 @@
       "desc_zh": "由上方设备开关自动拼出（只含 cc 7.0 的 SM70 卡，按 CUDA 序号）。"
     },
     {
-      "name": "GGML_CUDA_ALLREDUCE", "default": "auto", "kind": "text",
+      "name": "GGML_CUDA_P2P", "default": "0", "kind": "bool",
       "group": "tp2", "tier": "advanced", "risk": "careful",
-      "desc": "Allreduce implementation. Unset = NCCL on Linux and the built-in one elsewhere (Windows); the fork's P2P path lives in the built-in one.",
-      "desc_zh": "多卡 allreduce 实现。未设时 Linux 用 NCCL、其他平台（Windows）用内置实现；本仓库的 P2P 路径是内置实现的一部分。"
+      "desc": "Master CUDA peer-access switch for general ggml-cuda transfers and VMM mappings (enables cudaDeviceEnablePeerAccess between all peer-capable GPU pairs). Code checks variable PRESENCE only (getenv != nullptr): in this GUI, OFF ('0') is not exported (= unset) and ON ('1') is exported. In a manual shell even GGML_CUDA_P2P=0 or an empty string enables it -- unset the variable to turn it off. Note: the built-in P2P allreduce enables peer access for its own buffers itself; this knob governs general ggml-cuda peer access. Requires topology supporting P2P (e.g. NVLink under TCC).",
+      "desc_zh": "ggml-cuda 通用对端访问（跨卡张量传输与 VMM 显存映射）的 P2P 总开关：在支持对端访问的显卡对之间调用 cudaDeviceEnablePeerAccess。代码只看变量是否存在（getenv != nullptr）：在本 GUI 里，关（'0'）表示不导出该变量（即不设），开（'1'）表示导出。若在 shell 里手动设置要注意：写成 GGML_CUDA_P2P=0 或空字符串同样会开启，关闭必须 unset 删除变量。注意：内置 P2P allreduce 会为自己的缓冲区自行开启 peer access；本开关管的是 ggml-cuda 通用路径。需要硬件拓扑支持 P2P（如 TCC 下的 NVLink）。"
+    },
+    {
+      "name": "GGML_CUDA_ALLREDUCE", "default": "", "kind": "enum",
+      "choices": ["", "nccl", "internal", "none"],
+      "group": "tp2", "tier": "advanced", "risk": "careful",
+      "desc": "Allreduce backend (empty = do not export = platform default: NCCL on Linux, built-in internal allreduce on non-Linux like Windows -- on Windows leave empty to use built-in allreduce). Explicit choices: nccl (requires NCCL build), internal (built-in allreduce; the fork's tuned P2P allreduce lives in this path), none (no cross-GPU reduction -- breaks TP2 results, debugging only). Any other string (including 'auto') prints an unknown-value warning and falls back to 'none'.",
+      "desc_zh": "多卡 allreduce 后端（留空 = 不导出变量 = 平台默认：Linux 用 NCCL，非 Linux（如 Windows）用内置 internal allreduce——Windows 上保持留空即走内置路径）。显式可选：nccl（需编译进 NCCL）、internal（内置 allreduce，本叉调优的 P2P allreduce 就在这条路径里）、none（不做跨卡归约，会破坏 TP2 结果，仅限排障）。填其它任何字符串（包括 'auto'）都会打 unknown 警告并回退到 none（关闭归约）。"
     },
     {
       "name": "GGML_CUDA_P2P_ALLGATHER", "default": "1", "kind": "bool",
@@ -102,14 +109,14 @@
     {
       "name": "GGML_CUDA_P2P_AR_MAX_BYTES", "default": "184549376", "kind": "int",
       "group": "tp2", "tier": "advanced", "risk": "careful",
-      "desc": "Message window for the single-shot P2P allreduce (default 176 MiB, ~704 MB of VRAM across two cards). 0 disables the path.",
-      "desc_zh": "单发 P2P allreduce 的消息窗口（默认 176 MiB，两卡约 704 MB 显存）。0 关闭该路径。"
+      "desc": "Byte window for one-shot P2P allreduce (default 184549376 = 176 MiB; fork raised it from 1 MiB so prefill partials fit the NVLink one-shot path). Two alternating staging slots per card (~352 MiB/card at default for 2 cards). 0 disables the one-shot path.",
+      "desc_zh": "单发 P2P allreduce 的消息窗口字节数（默认 184549376 = 176 MiB；本叉从原版 1 MiB 提升以让预填充分片走 NVLink 单发路径）。每卡有两个交替暂存槽（默认配置下 2 卡约每卡 352 MiB 暂存显存）。设 0 关闭单发路径。"
     },
     {
       "name": "GGML_CUDA_P2P_AR_NBLOCKS", "default": "80", "kind": "int",
       "group": "tp2", "tier": "advanced", "risk": "careful",
-      "desc": "Allreduce block count (default one per SM). More than one per SM can deadlock.",
-      "desc_zh": "allreduce 的 block 数（默认每 SM 一个）。超过每 SM 一个会死锁。"
+      "desc": "Block count for one-shot P2P allreduce (default 80 = one per SM on V100). Blocks synchronize across ranks by block index and must all be co-resident, so init clamps this value to [1, smallest SM count among participating GPUs] with a warning if out of range.",
+      "desc_zh": "单发 P2P allreduce 的 block 数（默认 80 = V100 每 SM 一个）。block 之间按序号跨卡同步、必须同时驻留，因此初始化会把该值钳制到 [1, 参与卡的最小 SM 数] 区间，越界时打印警告并自动钳制。"
     },
     {
       "name": "GGML_CUDA_P2P_AR_LL_MAX_BYTES", "default": "131072", "kind": "int",
@@ -120,20 +127,20 @@
     {
       "name": "GGML_CUDA_P2P_AR_LL_PAYLOAD", "default": "0", "kind": "enum", "choices": ["0", "f16", "bf16"],
       "group": "tp2", "tier": "advanced", "risk": "careful",
-      "desc": "Payload compression for the low-latency allreduce. Non-zero changes the result (rounding); 0 keeps the values.",
-      "desc_zh": "低延迟 allreduce 的载荷压缩。非 0 会改变结果（有舍入），默认 0 = 原样。"
+      "desc": "Link payload format for the low-latency P2P allreduce. '0' (default) = f32 payload on LL lines (no 16-bit rounding); literal strings 'f16' or 'bf16' enable 16-bit payloads (halves link bytes, but rounds partial sums and changes results). Any other value maps to f32 ('0').",
+      "desc_zh": "低延迟 P2P allreduce 链路上的数据载荷格式。'0'（默认）= 链路上传 f32（不做 16 位舍入）；字面量 'f16' 或 'bf16' = 启用 16 位载荷（链路字节减半，但分片求和有舍入、会改变结果）。其它值一律按 f32（'0'）处理。"
     },
     {
       "name": "GGML_CUDA_DISABLE_GRAPHS", "default": "0", "kind": "bool",
       "group": "upstream", "tier": "advanced", "risk": "careful",
-      "desc": "Disable CUDA graphs (troubleshooting; usually much slower).",
-      "desc_zh": "禁用 CUDA graph（排障用，通常会明显变慢）。"
+      "desc": "Disable CUDA graph capture/replay (troubleshooting; usually much slower). Code checks variable PRESENCE (getenv != nullptr): in this GUI OFF ('0') is not exported and ON ('1') is exported, but in a manual shell GGML_CUDA_DISABLE_GRAPHS=0 also disables graphs -- unset to re-enable.",
+      "desc_zh": "禁用 CUDA graph 捕获与重放（排障用，通常会明显变慢）。代码按变量是否存在判定（getenv != nullptr）：在本 GUI 里关（'0'）不导出、开（'1'）导出；但手动在 shell 里写 GGML_CUDA_DISABLE_GRAPHS=0 也会禁用 graph，恢复必须 unset。"
     },
     {
-      "name": "GGML_CUDA_GRAPH_CHUNK_SIZE", "default": "0", "kind": "int",
+      "name": "GGML_CUDA_GRAPH_CHUNK_SIZE", "default": "512", "kind": "int",
       "group": "upstream", "tier": "advanced", "risk": "careful",
-      "desc": "Nodes per CUDA graph chunk; 0 captures the whole graph as one.",
-      "desc_zh": "每个 CUDA graph chunk 的节点数；0 = 整张图捕获成一个 graph。"
+      "desc": "Max ggml nodes per CUDA graph chunk (code default when unset = 512). 0 (or a negative number) means no chunking: capture the whole graph as one CUDA graph. GUI default 512 exports nothing; set 0 to force single-graph capture.",
+      "desc_zh": "每个 CUDA graph chunk 的最大 ggml 节点数（源码不设变量时默认 = 512）。0（或负数）= 不分块，整张计算图作为一个 CUDA graph 捕获。GUI 默认 512 不导出；要整图单次捕获请设为 0。"
     },
     {
       "name": "GGML_CUDA_GRAPH_OPT", "default": "0", "kind": "bool",
@@ -142,16 +149,18 @@
       "desc_zh": "graph 优化开关（仅 1 启用）。"
     },
     {
-      "name": "GGML_CUDA_MMQ_PREC", "default": "auto", "kind": "text",
+      "name": "GGML_CUDA_MMQ_PREC", "default": "auto", "kind": "enum",
+      "choices": ["auto", "q8", "q4"],
       "group": "upstream", "tier": "advanced", "risk": "careful",
-      "desc": "Override the mmq src1 precision (f32/f16/auto). auto keeps what the graph asked for.",
-      "desc_zh": "覆盖 mmq 的 src1 精度（f32/f16/auto）。auto = 保留图里请求的精度。"
+      "desc": "MMQ src1 (activation) precision override for CUDA MMQ kernels. Recognized values (case-insensitive): auto (or unset) = keep the precision requested by the graph; q8 = quantize src1 to Q8_1; q4 = 4-bit activation precision where supported by the kernel. Any other string (e.g. f32 or f16) logs a warning and falls back to auto.",
+      "desc_zh": "CUDA MMQ 内核 src1（激活值）精度覆盖。代码只认这三个值（不区分大小写）：auto（或不设）= 保留计算图请求的精度；q8 = src1 量化为 Q8_1；q4 = 4 位激活精度（在内核支持的条件下生效）。其它字符串（如 f32、f16）会打印警告并按 auto 处理。"
     },
     {
-      "name": "GGML_CUDA_CUBLAS_COMPUTE_TYPE", "default": "auto", "kind": "text",
+      "name": "GGML_CUDA_CUBLAS_COMPUTE_TYPE", "default": "auto", "kind": "enum",
+      "choices": ["auto", "f32", "f16", "bf16"],
       "group": "upstream", "tier": "advanced", "risk": "careful",
-      "desc": "cuBLAS compute type (fp32/fp16/bf16/tf32...). auto leaves it to the backend.",
-      "desc_zh": "cuBLAS 的计算类型（fp32/fp16/bf16/tf32...）。auto 交给后端决定。"
+      "desc": "cuBLAS GEMM compute type override (case-insensitive). Canonical choices: auto (keep backend-selected compute type), f32, f16, bf16 (manual shell values also accept 'fp32' and 'fp16' spellings). Other strings such as 'tf32' log an unknown-value warning and are ignored.",
+      "desc_zh": "cuBLAS GEMM 计算类型覆盖（不区分大小写）。下拉规范选项：auto（保持后端自选类型）、f32、f16、bf16（手动在 shell 设值时代码也接受 'fp32' / 'fp16' 写法）。'tf32' 等其它字符串会打印 unknown 警告并被忽略。"
     },
     {
       "name": "GGML_CUDA_PDL", "default": "1", "kind": "bool",
@@ -160,10 +169,10 @@
       "desc_zh": "Programmatic Dependent Launch（未设或非 0 启用；需要编译期支持）。"
     },
     {
-      "name": "GGML_CUDA_DEVICES", "default": "", "kind": "text",
+      "name": "GGML_CUDA_DEVICES", "default": "", "kind": "int",
       "group": "upstream", "tier": "advanced", "risk": "careful",
-      "desc": "Physical devices exposed to the backend (e.g. 0,1). The device switches above are usually enough.",
-      "desc_zh": "显式选择暴露给后端的物理设备（如 0,1）。一般用上方的设备开关就够了。"
+      "desc": "NOT a GPU index selector! Sets the NUMBER of (virtual) CUDA devices exposed to the backend (positive integer, clamped to GGML_CUDA_MAX_DEVICES), round-robin mapped onto physical GPUs to emulate a multi-GPU system on fewer cards (upstream simulation/testing knob). Empty = default (all physical devices). Setting 0, a negative number or text like '0,1' warns and is ignored. To pick physical GPUs use the device switches above (CUDA_VISIBLE_DEVICES).",
+      "desc_zh": "注意：这不是选卡号！它设置暴露给后端的（虚拟）设备数量 N（正整数，超过 GGML_CUDA_MAX_DEVICES 会被钳制），按轮询映射到物理卡，用于在更少显卡上模拟多卡系统（上游模拟/测试功能）。留空 = 默认暴露全部物理卡。填 0、负数或 '0,1' 之类文本会告警并被忽略。想指定用哪张物理卡请用上方设备开关（CUDA_VISIBLE_DEVICES）。"
     },
     {
       "name": "GGML_CUDA_ENABLE_UNIFIED_MEMORY", "default": "0", "kind": "bool",
@@ -174,8 +183,8 @@
     {
       "name": "GGML_CUDA_DISABLE_FUSION", "default": "0", "kind": "bool",
       "group": "upstream", "tier": "advanced", "risk": "careful",
-      "desc": "Disable operator fusion (troubleshooting).",
-      "desc_zh": "禁用算子融合（排障用）。"
+      "desc": "Disable operator fusion (troubleshooting). Code checks variable PRESENCE (getenv != nullptr): in this GUI OFF ('0') is not exported and ON ('1') is exported; in a manual shell GGML_CUDA_DISABLE_FUSION=0 also disables fusion -- unset to turn off.",
+      "desc_zh": "禁用算子融合（排障用）。代码按变量是否存在判定（getenv != nullptr）：在本 GUI 里关（'0'）不导出、开（'1'）导出；手动在 shell 里设 GGML_CUDA_DISABLE_FUSION=0 同样会禁用融合，关闭需 unset。"
     },
     {
       "name": "GGML_CUDA_NO_PINNED", "default": "0", "kind": "bool",
@@ -186,92 +195,92 @@
     {
       "name": "GGML_CUDA_AR_COPY_THRESHOLD", "default": "1048576", "kind": "int",
       "group": "upstream", "tier": "advanced", "risk": "careful",
-      "desc": "Byte threshold for the copy path in the built-in allreduce (default 1 MB).",
-      "desc_zh": "内置 allreduce 里“走拷贝路径”的字节阈值（默认 1 MB）。"
+      "desc": "Byte threshold for the copy-engine path in the host-staged built-in internal allreduce (default 1048576 = 1 MiB).",
+      "desc_zh": "内置主机中转 internal allreduce 中切换到拷贝引擎（copy-engine）路径的字节阈值（默认 1048576 = 1 MiB）。"
     },
     {
       "name": "GGML_CUDA_AR_COPY_CHUNK_BYTES", "default": "0", "kind": "int",
       "group": "upstream", "tier": "advanced", "risk": "careful",
-      "desc": "Copy chunk size for the built-in allreduce; 0 = heuristic (512 KB - 2 MB).",
-      "desc_zh": "内置 allreduce 拷贝分块大小；0 = 按启发式（512 KB ~ 2 MB）。"
+      "desc": "Fixed chunk size (bytes) for the host-staged copy-engine path in the built-in internal allreduce. 0 (default) = per-call heuristic clamp(nbytes/4, 512 KiB, 2 MiB). Positive overrides below 256 KiB are clamped to the 256 KiB minimum with a warning.",
+      "desc_zh": "内置主机中转 internal allreduce 的拷贝引擎分块字节数。0（默认）= 按每次调用的启发式 clamp(nbytes/4, 512 KiB, 2 MiB)。设正值但小于 256 KiB 时会被钳制到 256 KiB 下限并告警。"
     },
     {
       "name": "GGML_CUDA_AR_BF16_THRESHOLD", "default": "1", "kind": "int",
       "group": "upstream", "tier": "advanced", "risk": "careful",
-      "desc": "Message size below which bf16 compression is used (default 1; 0 disables). Changes results.",
-      "desc_zh": "小消息用 bf16 压缩的阈值（默认 1；0 关闭）。会改变结果。"
+      "desc": "Byte threshold for BF16 round-trip in the host-staged built-in internal allreduce: F32 inputs with input_nbytes >= threshold are converted to BF16 for reduction (halves on-wire bytes, rounds values). Default 1 means ALL non-empty F32 inputs use BF16; 0 disables BF16 completely (keeps F32); larger values keep messages smaller than the threshold in F32.",
+      "desc_zh": "内置主机中转 internal allreduce 的 BF16 往返字节阈值：当 F32 输入的字节数 input_nbytes ≥ 阈值时，先转成 BF16 再做归约（链路字节减半，但数值有舍入）。默认 1 = 所有非空 F32 张量都用 BF16；0 = 完全关闭 BF16（保持 F32）；调大阈值可让小于该阈值的消息保持 F32。"
     },
     {
-      "name": "LLAMA_SM70_D256_DEBUG", "default": "0", "kind": "enum", "choices": ["0", "1", "2"],
+      "name": "LLAMA_SM70_D256_DEBUG", "default": "", "kind": "enum", "choices": ["", "0", "2"],
       "group": "debug", "tier": "advanced", "risk": "debug",
-      "desc": "D256 kernel selection probe: 0 = silent, 1 = first decision per class, 2 = every call. Unset defaults to 1.",
-      "desc_zh": "D256 kernel 选择探针：0 = 静默，1 = 每类第一次决策，2 = 每次调用。不设置时等同 1。"
+      "desc": "D256 probe logging on stderr (empty = do not export = code default summary mode: prints at most 5 real + 20 placeholder lines then stops). '0' = main probe silent (note: if D256 TC decode runs, a one-time [sm70-d256-dec dbg] shape line still prints whenever this variable exists, even at 0). '2' = verbose mode printing EVERY probe call with no cap (code maps any integer > 0 to verbose, so manually setting 1 also gives verbose, not summary).",
+      "desc_zh": "D256 探针日志（输出到 stderr）。留空 (empty) = 不导出变量 = 代码默认摘要模式（最多打印 5 条 real + 20 条占位行后自动停止，平时日志里的 [sm70-d256] ph# 就是它）。'0' = 主探针完全静默（注意：只要变量存在——哪怕值是 0——若走到 D256 TC 解码路径，代码仍会额外打印一次 [sm70-d256-dec dbg] 形状摘要）。'2' = 详细模式，每次探测调用都打印、不限条数（代码里任何 >0 整数都映射到详细模式，所以手动设 1 也是详细刷屏模式而不是摘要模式）。"
     },
     {
       "name": "LLAMA_SM70_IQ_PARITY", "default": "0", "kind": "bool",
       "group": "debug", "tier": "advanced", "risk": "debug",
-      "desc": "At the first repack, dequantize one tensor of each type through the side buffer and through the stock kernel, then compare value by value and print nbad.",
-      "desc_zh": "首次 repack 时，把每个类型的一个张量分别用侧缓冲展开和 stock 去量化，逐值比对于 host 并打印 nbad。"
+      "desc": "On first repack per quant type, dequantize one tensor through the side buffer and through the stock kernel and compare on host, printing mismatch count nbad (slow, debugging only). Code checks PRESENCE (getenv != nullptr): in this GUI OFF ('0') is not exported; in a manual shell even =0 enables it -- unset to disable.",
+      "desc_zh": "首次 repack 每种量化类型时，把同一张量分别经侧缓冲与原版内核去量化并在 host 逐值比对，打印不匹配数 nbad（较慢，仅调试用）。代码按变量是否存在判定：GUI 关（'0'）不导出；在 shell 手动设 =0 也会开启，关闭需 unset。"
     },
     {
-      "name": "LLAMA_SM70_SKINNY_DEBUG_STOCK", "default": "0", "kind": "enum", "choices": ["0", "1", "2"],
+      "name": "LLAMA_SM70_SKINNY_DEBUG_STOCK", "default": "0", "kind": "enum", "choices": ["0", "1", "2", "3"],
       "group": "debug", "tier": "advanced", "risk": "debug",
-      "desc": "Debug split: 1 forces IQ types onto the original path, 2 forces k-quants (0 = no intervention).",
-      "desc_zh": "调试切分：1 = IQ 类张量强制走原始路径，2 = k-quant 类走原始路径（0 = 不干预）。"
+      "desc": "Force skinny-repacked tensors back to the original tensor bytes / stock mul_mat path (bitmask: 0 = no intervention, 1 = IQ types only, 2 = k-quant types only, 3 = both IQ and k-quant types). Only meaningful when SKINNY repack is active.",
+      "desc_zh": "强制把已做 skinny 重排的张量回退到原始字节与原版 mul_mat 路径（按位掩码：0 = 不干预，1 = 仅 IQ 类型，2 = 仅 k-quant 类型，3 = IQ 与 k-quant 两者都回退）。仅在开启 skinny 重排时有意义。"
     },
     {
       "name": "LLAMA_SM70_STEP_PROF", "default": "0", "kind": "bool",
       "group": "debug", "tier": "advanced", "risk": "debug",
-      "desc": "Per-round / per-subgraph wall-clock ledger (P0, ggml-backend-meta.cpp).",
-      "desc_zh": "逐轮/子图的墙钟账本（P0，ggml-backend-meta.cpp）。"
+      "desc": "Per-round / per-subgraph wall-clock ledger on stderr (code checks first char '1'; default OFF). Implemented in ggml-step-prof.h and src/sm70-ctx-prof.h (works with CUDA graphs enabled).",
+      "desc_zh": "在 stderr 输出逐轮 / 逐子图墙钟账本（代码按首字符 '1' 开启，默认关）。实现于 ggml-step-prof.h 与 src/sm70-ctx-prof.h（开启 CUDA graph 时也可用）。"
     },
     {
       "name": "SM70_DUMP", "default": "", "kind": "text",
       "group": "debug", "tier": "advanced", "risk": "debug",
-      "desc": "Dump attention outputs to this path. Unset = zero overhead.",
-      "desc_zh": "把注意力输出抓到文件（路径）。不设即零开销。"
+      "desc": "Write attention outputs to this binary file (40-byte <8IQ> record headers, format of verify/sm70_layer_diff.py; capped by SM70_DUMP_MAX, default 4096). IMPORTANT: both CUDA and CPU dump hooks only record tensors with head_dim = 256 and Q head count = 24 (Q->ne[0] == 256 && Q->ne[2] == 24, e.g. 24-head full-attn layers of Qwen3.8-27B; Glimmer head_dim=128 or other head counts will not match). CUDA hook skips CUDA graph capture/replay, so graph-replayed decode steps are not dumped. Empty = unset = zero overhead.",
+      "desc_zh": "把注意力输出写入指定二进制文件（每条记录带 40 字节 <8IQ> 头，与 verify/sm70_layer_diff.py 格式对应；条数受 SM70_DUMP_MAX 限制，默认 4096）。重要限制：CUDA 与 CPU 两处 dump 钩子都只抓 head_dim=256 且 Q 头数为 24 的张量（Q->ne[0]==256 且 Q->ne[2]==24，如 Qwen3.8-27B 的 24 头全注意力层；Glimmer 的 head_dim=128 或其它头数模型不会命中）。CUDA 钩子会跳过 CUDA graph 捕获与重放，所以 graph 重放的 decode 步不会被抓到。留空 = 不设变量 = 零开销。"
     },
     {
       "name": "SM70_DUMP_KV", "default": "", "kind": "text",
       "group": "debug", "tier": "advanced", "risk": "debug",
-      "desc": "Dump the D256 kernel's Q/K/V inputs to this path for offline reproduction.",
-      "desc_zh": "把 D256 kernel 的 Q/K/V 输入抓到文件（路径），供离线复现。"
+      "desc": "Dump the staged f16 K/V and Q inputs of the FIRST D256 kernel invocation (plus length/stride headers, binary layout for offline minimal repro) to this file. Fires at most ONCE per process (static done flag; SM70_DUMP_MAX does not apply). Only runs when a D256 kernel actually launches. Empty = off.",
+      "desc_zh": "把第一次 D256 内核调用的 staged f16 K/V 与 Q 输入（连同长度/步幅头）写入指定二进制文件，供离线最小复现。每个进程最多抓一次（静态 done 标志，不受 SM70_DUMP_MAX 控制）。仅在确实有 D256 内核启动时触发。留空 = 关闭。"
     },
     {
       "name": "SM70_DUMP_MAX", "default": "4096", "kind": "int",
       "group": "debug", "tier": "advanced", "risk": "debug",
-      "desc": "How many times SM70_DUMP may fire (default 4096).",
-      "desc_zh": "SM70_DUMP 最多抓多少次（默认 4096）。"
+      "desc": "Max number of records SM70_DUMP writes before stopping (default 4096; 0 means write nothing). Does not affect SM70_DUMP_KV (which always fires at most once).",
+      "desc_zh": "SM70_DUMP 最多写入多少条记录后停止（默认 4096；设 0 则一条也不写）。不影响 SM70_DUMP_KV（后者固定最多抓一次）。"
     },
     {
       "name": "LLAMA_SM70_D256_MULTI_SEQ", "default": "", "kind": "text",
       "group": "d256", "tier": "advanced", "risk": "careful",
-      "desc": "Leave empty and llama-server decides: with -kvu and more than one slot it switches the prefill kernels to the mask-driven path. 1 forces that path, 0 forces the whole process onto stock. Do not set 0 while running a shared pool with several slots unless you also accept stock - the position-based kernels cannot describe a shared pool.",
-      "desc_zh": "留空由 llama-server 判断：-kvu 且槽位大于 1 时自动切到 mask 驱动路径。1 强制走该路径，0 强制整进程回到 stock。注意：不要在共享池多槽下单独设 0 却仍指望内核可用——位置公式无法描述共享池。"
+      "desc": "Unified-KV multi-slot hint. Leave empty (unset): with -kvu and n_parallel > 1, llama-server sets it to '1' so D256 reads visibility from the f16 KQ mask instead of position-only causality. If you explicitly set any value other than '1' under -kvu -np>1, llama-server forces LLAMA_SM70_D256=0 for the whole process (position-based causality would read other slots' cells). Backend checks first char '1' and also requires f16 mask with ne[3] == 1.",
+      "desc_zh": "统一 KV 池多槽提示。留空（不设）时：若开启 -kvu 且 n_parallel > 1，llama-server 会自动设为 '1'，让 D256 从 f16 KQ mask 读取可见性（不再只靠位置推因果）。在 -kvu 且多槽下若你手动设了任何非 '1' 的值，服务端会把整进程的 LLAMA_SM70_D256 强制改为 '0'（因为共享池的位置公式会串到别的槽）。后端判断首字符为 '1' 且要求 f16 mask 的 ne[3]=1。"
     },
     {
       "name": "LLAMA_SM70_D256_DEC_WMAX", "default": "", "kind": "text",
       "group": "d256", "tier": "advanced", "risk": "careful",
-      "desc": "Width ceiling for the TC decode kernel. Leave empty: the server derives it from slots x (1 + drafts) and caps it at 8. Only decode batches of at most this many tokens use the kernel.",
-      "desc_zh": "TC 解码 kernel 的宽度上限。留空则由 server 按 槽位 x (1 + 草稿) 推导并封顶 8。只有不超过该 token 数的解码批才会走该 kernel。"
+      "desc": "Token-width ceiling for the D256 TC decode kernel (only used when LLAMA_SM70_D256_DECODE=1). Leave empty: llama-server derives it as min(n_parallel * (1 + draft_n_max), 8) when speculation is on, or min(n_parallel, 8) when off; outside llama-server backend code defaults to 8. Explicit 0 (or negative) removes the ceiling in the kernel. Only batches with token width <= this ceiling route to the TC decode kernel.",
+      "desc_zh": "D256 TC 解码内核的 token 宽度上限（仅在 LLAMA_SM70_D256_DECODE=1 时起作用）。留空：llama-server 按 min(n_parallel × (1 + 草稿数), 8) 自动推导（投机关闭时草稿数按 0 算）；脱离 llama-server 单独用后端时代码默认 8。显式设 0（或负数）在内核里表示不设上限。只有宽度不超过该上限的批次才会路由到 TC 解码内核。"
     },
     {
       "name": "LLAMA_NEAR_TIE_EPS", "default": "", "kind": "text",
       "group": "d256", "tier": "advanced", "risk": "careful",
-      "desc": "Deterministic near-tie resolution, in nats. Empty = off. When set (0.25 is the measured value), greedy requests whose top-2 margin is below it pick the smaller token id instead of the argmax, so two runs of the same request stop disagreeing where the candidates are within the run-to-run drift (~0.2 nat). Applies only to temp 0 and requests that do not ask for probabilities, and it does change the output versus stock.",
-      "desc_zh": "确定性近似平手裁决，单位 nat。留空 = 关闭。设 0.25（实测值）后，贪心请求在 top-2 差距小于该值时改取较小的 token id，使同一请求两次运行不再在“候选差距小于漂移（约 0.2 nat）”处翻字。仅对温度 0 且不索取概率的请求生效，且会改变输出。"
+      "desc": "Deterministic greedy near-tie resolution in nats (common/sm70-near-tie.h, called from common_sampler_sample). Empty, 0 or negative = off. When > 0, for requests with temp == 0 and n_probs == 0, all candidates with logit >= best_logit - eps are treated as tied and the smallest token id wins. Helps avoid flip-flopping under ~0.2 nat batch-tiling drift (e.g. 0.25), but intentionally changes outputs vs pure argmax.",
+      "desc_zh": "贪心近似平手确定性裁决，单位 nat（common/sm70-near-tie.h，挂在采样链里）。留空、0 或负数 = 关闭。设 >0 时，对温度 temp==0 且不请求概率（n_probs==0）的请求，把所有满足 logit ≥ 最高 logit - eps 的候选视为平手并取 token id 最小者。可消除约 0.2 nat 批组合漂移导致的翻字（参考值 0.25），但会主动改变与原版 argmax 不同的临界输出。"
     },
     {
       "name": "LLAMA_SM70_KV_OCC", "default": "0", "kind": "bool",
       "group": "debug", "tier": "advanced", "risk": "debug",
-      "desc": "Print per-ubatch KV pool occupancy (size, live cells, high-water mark, ratio). A ratio near 1 means no fragmentation, so the KQ mask stays proportional to the data actually held.",
-      "desc_zh": "每个 ubatch 打印 KV 池占用（容量、活 cell、高水位、比值）。比值≈1 表示没有碎片，KQ mask 的开销只随实际持有数据增长。"
+      "desc": "Print per-ubatch KV pool occupancy (size, live cells, high-water mark, ratio, n_kv). A ratio near 1 means little fragmentation. Code checks PRESENCE (getenv != nullptr): in this GUI OFF ('0') is not exported; in a manual shell =0 also enables it -- unset to disable.",
+      "desc_zh": "每个 ubatch 打印 KV 池占用（容量 size、活 cell 数 live、高水位 max_p1、比值 ratio、n_kv）。比值接近 1 说明碎片少。代码按变量是否存在判定：GUI 关（'0'）不导出；在 shell 手动设 =0 也会开启，关闭需 unset。"
     },
     {
       "name": "LLAMA_SM70_TP_TIMING", "default": "0", "kind": "bool",
       "group": "debug", "tier": "advanced", "risk": "debug",
-      "desc": "Print accumulated allreduce wall time over tensor parallel. Forces a device sync on every allreduce, so it slows the run down measurably - use it to size the communication budget, never to benchmark.",
-      "desc_zh": "统计张量并行下 allreduce 的累计墙钟时间。每条 allreduce 都强制同步，开启后明显变慢——只用于估算通信预算，不要用它跑性能数。"
+      "desc": "Print accumulated allreduce wall time over tensor parallel. Forces a device sync on every allreduce, so it slows the run down measurably - use to size the communication budget, never to benchmark. Code checks PRESENCE (getenv != nullptr): in this GUI OFF ('0') is not exported; in a manual shell =0 also enables it -- unset to disable.",
+      "desc_zh": "统计张量并行下 allreduce 的累计墙钟时间。每条 allreduce 都强制同步，开启后明显变慢——只用于估算通信预算，不要用它跑性能数。代码按变量是否存在判定：GUI 关（'0'）不导出；在 shell 手动设 =0 也会开启，关闭需 unset。"
     }
   ]
 }
