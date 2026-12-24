@@ -99,6 +99,8 @@ ARG_FIELDS = [
     dict(key="ctv", flag="-ctv", kind="enum",
          choices=["f16", "q8_0", "q4_0", "q5_1"], label="V cache type", label_zh="V 缓存类型", group="kv"),
     dict(key="port", flag="--port", kind="int", label="Server port", label_zh="服务器端口", group="server"),
+    dict(key="host", flag="--host", kind="text",
+         label="Listen host (0.0.0.0 = all)", label_zh="监听地址（0.0.0.0 = 开放虚拟机）", group="server"),
     # rendered inside the Model card, in this order: folder, file, draft file, name
     # rendered inside the Model card, after the model file: vision head, draft, name
     dict(key="mmproj", flag="--mmproj", kind="text", card="model", group="model",
@@ -128,7 +130,8 @@ ARGS = {a["key"]: a for a in ARG_FIELDS}
 # and the command preview is the single source of truth.
 DEFAULT_ARGS = dict(ctx=32768, np=1, batch=4096, ubatch=8192, threads=12, threads_batch=16,
                     ngl=99, split_mode="tensor", fa="on", ctk="q4_0", ctv="q4_0",
-                    cache_ram=0, spec_type="draft-mtp", spec_n=3, temp="0", n_predict=-1)
+                    cache_ram=0, spec_type="draft-mtp", spec_n=3, temp="0", n_predict=-1,
+                    host="127.0.0.1")
 
 
 _TRUE = ("1", "true", "on", "yes")
@@ -384,8 +387,8 @@ def build_argv(args: dict, model_path: str, extra: str, port: int) -> list[str]:
     else:
         cmd = ["-m", model or "<model.gguf>"]
     for key, field in ARGS.items():
-        if key == "port":
-            continue                   # appended below, the launcher must agree with it
+        if key in ("port", "host"):
+            continue                   # appended below next to each other
         if key not in args or str(args[key]) == "":
             continue
         if key == "spec_n" and str(args.get("spec_type", "none")) == "none":
@@ -397,7 +400,8 @@ def build_argv(args: dict, model_path: str, extra: str, port: int) -> list[str]:
         listen = int(args.get("port") or port)
     except (TypeError, ValueError):
         listen = port
-    cmd += ["--metrics", "--slots", "--host", "127.0.0.1", "--port", str(listen)]
+    host = str(args.get("host") or "127.0.0.1").strip() or "127.0.0.1"
+    cmd += ["--metrics", "--slots", "--host", host, "--port", str(listen)]
     if str(args.get("cache_ram", "0")) == "0":
         # --cache-idle-slots is on by default and warns without a RAM prompt cache
         cmd += ["--no-cache-idle-slots"]
