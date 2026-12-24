@@ -32,6 +32,9 @@ template <> struct vdr_of<GGML_TYPE_IQ3_XXS> { static constexpr int value = VDR_
 template <> struct vdr_of<GGML_TYPE_IQ4_XS>  { static constexpr int value = VDR_IQ4_XS_Q8_1_MMVQ; };
 template <> struct vdr_of<GGML_TYPE_Q4_K>    { static constexpr int value = VDR_Q4_K_Q8_1_MMVQ; };
 template <> struct vdr_of<GGML_TYPE_Q2_K>    { static constexpr int value = VDR_Q2_K_Q8_1_MMVQ; };
+template <> struct vdr_of<GGML_TYPE_Q3_K>    { static constexpr int value = VDR_Q3_K_Q8_1_MMVQ; };
+template <> struct vdr_of<GGML_TYPE_Q6_K>    { static constexpr int value = VDR_Q6_K_Q8_1_MMVQ; };
+template <> struct vdr_of<GGML_TYPE_Q8_0>    { static constexpr int value = VDR_Q8_0_Q8_1_MMVQ; };
 
 template <ggml_type T> struct TypeOps;
 
@@ -349,6 +352,159 @@ struct TypeOps<GGML_TYPE_Q2_K> {
     }
 };
 
+// ---------------- Q3_K ----------------
+template <>
+struct TypeOps<GGML_TYPE_Q3_K> {
+    using block_t = block_q3_K;
+    static constexpr int lut_ints = 0;
+
+    struct Dec {
+        int vw[4][2];
+        int sc[4];
+        float d;
+    };
+
+    static __device__ __forceinline__ void stage_lut(int * /*s_lut*/) {}
+
+    static __device__ __forceinline__ void decode(Dec & d, const void * vx_base, const int kbx_idx, const int iqs, const int * /*lut*/) {
+        const block_q3_K * bq3_K = (const block_q3_K *) vx_base + kbx_idx;
+        const int bq8_offset = QR3_K * (iqs / (QI3_K / 2));
+        const int iqs8 = iqs % QI8_1;
+        int vl[2], vh[2];
+#pragma unroll
+        for (int j = 0; j < 2; ++j) {
+            vl[j] = get_int_b2(bq3_K->qs, iqs + j);
+            vh[j] = get_int_b2(bq3_K->hmask, iqs8 + j) >> bq8_offset;
+        }
+        const int sc_shift = 8 * (iqs8 / (QI8_1 / 2)) + 4 * (iqs / (QI3_K / 2));
+        int scales[3];
+#pragma unroll
+        for (int l = 0; l < 3; ++l) {
+            scales[l] = get_int_b2(bq3_K->scales, l) >> sc_shift;
+        }
+#pragma unroll
+        for (int i = 0; i < 4; ++i) {
+            const int sc_low  = (scales[i / 2] >> (16 * (i % 2))) & 0x0F;
+            const int sc_high = (scales[2] >> (16 * (i % 2) + 2 * (i / 2))) & 0x03;
+            d.sc[i] = (sc_low | (sc_high << 4)) - 32;
+#pragma unroll
+            for (int j = 0; j < 2; ++j) {
+                const int vil = (vl[j] >> (2 * i)) & 0x03030303;
+                const int vih = ((vh[j] >> i) << 2) & 0x04040404;
+                d.vw[i][j] = vil | vih;
+            }
+        }
+        d.d = __half2float(bq3_K->d);
+    }
+
+    // Precompute the -32 offset sum per q8_1 group once per activation column (instead of once per row).
+    struct Act { int u[8]; float d8[4]; int bias[4]; };
+    static __device__ __forceinline__ void load_act(Act & a, const block_q8_1 * bq8_1, int iqs) {
+        const int bq8_offset = QR3_K * (iqs / (QI3_K / 2));
+        const int iqs8 = iqs % QI8_1;
+#pragma unroll
+        for (int i = 0; i < 4; ++i) {
+            a.u[2 * i + 0] = get_int_b4(bq8_1[bq8_offset + i].qs, iqs8 + 0);
+            a.u[2 * i + 1] = get_int_b4(bq8_1[bq8_offset + i].qs, iqs8 + 1);
+            a.d8[i] = __low2float(bq8_1[bq8_offset + i].ds);
+            a.bias[i] = ggml_cuda_dp4a(0xFCFCFCFC, a.u[2 * i + 1], ggml_cuda_dp4a(0xFCFCFCFC, a.u[2 * i + 0], 0));
+        }
+    }
+    static __device__ __forceinline__ float dot_act(const Dec & d, const Act & a) {
+        float sumf = 0.0f;
+#pragma unroll
+        for (int i = 0; i < 4; ++i) {
+            int sumi = ggml_cuda_dp4a(d.vw[i][0], a.u[2 * i + 0], 0);
+            sumi = ggml_cuda_dp4a(d.vw[i][1], a.u[2 * i + 1], sumi);
+            sumi += a.bias[i];
+            sumf += a.d8[i] * (sumi * d.sc[i]);
+        }
+        return d.d * sumf;
+    }
+};
+
+// ---------------- Q6_K ----------------
+template <>
+struct TypeOps<GGML_TYPE_Q6_K> {
+    using block_t = block_q6_K;
+    static constexpr int lut_ints = 0;
+
+    struct Dec { int vw[2][2]; int sc[2]; float d; };
+    static __device__ __forceinline__ void stage_lut(int * /*s_lut*/) {}
+
+    static __device__ __forceinline__ void decode(Dec & d, const void * vx_base, const int kbx_idx, const int iqs, const int * /*lut*/) {
+        const block_q6_K * bq6_K = (const block_q6_K *) vx_base + kbx_idx;
+        const int scale_offset = (QI6_K/4) * (iqs / (QI6_K/2)) + (iqs % (QI6_K/2)) / (QI6_K/8);
+        const int vh_shift = 2 * ((iqs % (QI6_K/2)) / (QI6_K/4));
+        const int8_t * scales = bq6_K->scales + scale_offset;
+#pragma unroll
+        for (int j = 0; j < 2; ++j) {
+            const int vl = get_int_b2(bq6_K->ql, iqs + j);
+            const int vh = get_int_b2(bq6_K->qh, (QI6_K/4) * (iqs / (QI6_K/2)) + iqs % (QI6_K/4) + j) >> vh_shift;
+#pragma unroll
+            for (int i = 0; i < 2; ++i) {
+                const int vil = (vl >> (4*i)) & 0x0F0F0F0F;
+                const int vih = ((vh >> (4*i)) << 4) & 0x30303030;
+                d.vw[i][j] = vil | vih;
+            }
+        }
+#pragma unroll
+        for (int i = 0; i < 2; ++i) d.sc[i] = scales[4*i];
+        d.d = __half2float(bq6_K->d);
+    }
+
+    struct Act { int u[4]; float d8[2]; int bias[2]; };
+    static __device__ __forceinline__ void load_act(Act & a, const block_q8_1 * bq8_1, int iqs) {
+        const int bq8_offset = 2 * QR6_K * (iqs / (QI6_K/2)) + (iqs % (QI6_K/2)) / (QI6_K/4);
+#pragma unroll
+        for (int i = 0; i < 2; ++i) {
+            a.u[2*i+0] = get_int_b4(bq8_1[bq8_offset + 2*i].qs, iqs % QI8_1 + 0);
+            a.u[2*i+1] = get_int_b4(bq8_1[bq8_offset + 2*i].qs, iqs % QI8_1 + 1);
+            a.d8[i] = __low2float(bq8_1[bq8_offset + 2*i].ds);
+            a.bias[i] = ggml_cuda_dp4a(0xE0E0E0E0, a.u[2*i+1], ggml_cuda_dp4a(0xE0E0E0E0, a.u[2*i+0], 0));
+        }
+    }
+    static __device__ __forceinline__ float dot_act(const Dec & d, const Act & a) {
+        float sumf = 0.0f;
+#pragma unroll
+        for (int i = 0; i < 2; ++i) {
+            int sumi = ggml_cuda_dp4a(d.vw[i][0], a.u[2*i+0], 0);
+            sumi = ggml_cuda_dp4a(d.vw[i][1], a.u[2*i+1], sumi);
+            sumi += a.bias[i];
+            sumf += a.d8[i] * (sumi * d.sc[i]);
+        }
+        return d.d * sumf;
+    }
+};
+
+// ---------------- Q8_0 ----------------
+template <>
+struct TypeOps<GGML_TYPE_Q8_0> {
+    using block_t = block_q8_0;
+    static constexpr int lut_ints = 0;
+
+    struct Dec { int v0, v1; float d; };
+    static __device__ __forceinline__ void stage_lut(int * /*s_lut*/) {}
+
+    static __device__ __forceinline__ void decode(Dec & d, const void * vx_base, const int kbx_idx, const int iqs, const int * /*lut*/) {
+        const block_q8_0 * bq = (const block_q8_0 *) vx_base + kbx_idx;
+        d.v0 = get_int_b2(bq->qs, iqs + 0);
+        d.v1 = get_int_b2(bq->qs, iqs + 1);
+        d.d = __half2float(bq->d);
+    }
+
+    struct Act { int u0, u1; float dq8; };
+    static __device__ __forceinline__ void load_act(Act & a, const block_q8_1 * bq8_1, int iqs) {
+        a.u0 = get_int_b4(bq8_1[0].qs, iqs + 0);
+        a.u1 = get_int_b4(bq8_1[0].qs, iqs + 1);
+        a.dq8 = __low2float(bq8_1[0].ds);
+    }
+    static __device__ __forceinline__ float dot_act(const Dec & d, const Act & a) {
+        int sumi = ggml_cuda_dp4a(d.v1, a.u1, ggml_cuda_dp4a(d.v0, a.u0, 0));
+        return (d.d * a.dq8) * (float) sumi;
+    }
+};
+
 template <ggml_type T, typename Ops>
 static __device__ __forceinline__ void load_act_dispatch(typename Ops::Act & a, const block_q8_1 * bq8_col, int iqs) {
     if constexpr (T == GGML_TYPE_Q4_K) {
@@ -463,6 +619,159 @@ __global__ void mmvq_volta_kernel(
 }
 
 
+// Exact (type, nc, K, M) extension table for wider verify batches (nc 2..12, targeting MMQ cross-over points).
+// Each entry beat stock dispatch in same-run interleaved benchmarks on V100-SXM2 (>=3% margin); the single macro list keeps matching and launch in sync.
+#define VOLTA_EXT_RULES(M) \
+    M(GGML_TYPE_IQ3_S,  7, 4096, 6656, 2, 2, true) \
+    M(GGML_TYPE_IQ3_S,  7, 6656, 4096, 2, 2, true) \
+    M(GGML_TYPE_IQ3_S,  7, 6656, 19968, 2, 2, true) \
+    M(GGML_TYPE_IQ3_S,  7, 19968, 6656, 2, 4, true) \
+    M(GGML_TYPE_IQ3_S,  8, 4096, 6656, 2, 2, true) \
+    M(GGML_TYPE_IQ3_S,  8, 6656, 4096, 2, 2, true) \
+    M(GGML_TYPE_IQ3_S,  8, 6656, 19968, 2, 2, true) \
+    M(GGML_TYPE_IQ3_S,  8, 19968, 6656, 2, 4, true) \
+    M(GGML_TYPE_IQ3_S,  9, 4096, 6656, 2, 2, true) \
+    M(GGML_TYPE_IQ3_S,  9, 6656, 4096, 2, 2, true) \
+    M(GGML_TYPE_IQ3_S,  9, 19968, 6656, 2, 2, true) \
+    M(GGML_TYPE_IQ3_S, 10, 4096, 6656, 2, 2, true) \
+    M(GGML_TYPE_IQ3_S, 10, 6656, 4096, 2, 2, true) \
+    M(GGML_TYPE_IQ3_S, 10, 19968, 6656, 2, 2, true) \
+    M(GGML_TYPE_IQ3_XXS,  7, 4096, 6656, 2, 4, true) \
+    M(GGML_TYPE_IQ3_XXS,  7, 6656, 4096, 2, 2, true) \
+    M(GGML_TYPE_IQ3_XXS,  7, 6656, 19968, 2, 2, true) \
+    M(GGML_TYPE_IQ3_XXS,  7, 19968, 6656, 2, 4, true) \
+    M(GGML_TYPE_IQ3_XXS,  8, 4096, 6656, 2, 2, true) \
+    M(GGML_TYPE_IQ3_XXS,  8, 6656, 4096, 2, 2, true) \
+    M(GGML_TYPE_IQ3_XXS,  8, 6656, 19968, 2, 2, true) \
+    M(GGML_TYPE_IQ3_XXS,  8, 19968, 6656, 2, 4, true) \
+    M(GGML_TYPE_IQ3_XXS,  9, 4096, 6656, 2, 2, true) \
+    M(GGML_TYPE_IQ3_XXS,  9, 6656, 4096, 2, 2, true) \
+    M(GGML_TYPE_IQ3_XXS,  9, 6656, 19968, 2, 2, true) \
+    M(GGML_TYPE_IQ3_XXS,  9, 19968, 6656, 2, 2, true) \
+    M(GGML_TYPE_IQ3_XXS, 10, 4096, 6656, 2, 2, true) \
+    M(GGML_TYPE_IQ3_XXS, 10, 6656, 4096, 2, 2, true) \
+    M(GGML_TYPE_IQ3_XXS, 10, 19968, 6656, 2, 2, true) \
+    M(GGML_TYPE_IQ4_XS,  7, 4096, 6656, 2, 4, false) \
+    M(GGML_TYPE_IQ4_XS,  7, 6656, 19968, 2, 4, false) \
+    M(GGML_TYPE_IQ4_XS,  7, 6656, 202048, 2, 4, false) \
+    M(GGML_TYPE_IQ4_XS,  7, 19968, 6656, 2, 4, false) \
+    M(GGML_TYPE_IQ4_XS,  8, 6656, 19968, 2, 4, false) \
+    M(GGML_TYPE_IQ4_XS,  8, 19968, 6656, 2, 4, false) \
+    M(GGML_TYPE_IQ4_XS,  9, 4096, 6656, 2, 2, false) \
+    M(GGML_TYPE_IQ4_XS,  9, 6656, 4096, 2, 2, false) \
+    M(GGML_TYPE_IQ4_XS,  9, 6656, 19968, 2, 2, false) \
+    M(GGML_TYPE_IQ4_XS,  9, 6656, 202048, 2, 2, false) \
+    M(GGML_TYPE_IQ4_XS,  9, 19968, 6656, 2, 2, false) \
+    M(GGML_TYPE_IQ4_XS, 10, 4096, 6656, 2, 2, false) \
+    M(GGML_TYPE_IQ4_XS, 10, 6656, 4096, 2, 2, false) \
+    M(GGML_TYPE_IQ4_XS, 10, 6656, 202048, 2, 2, false) \
+    M(GGML_TYPE_IQ4_XS, 10, 19968, 6656, 2, 2, false) \
+    M(GGML_TYPE_Q2_K,  5, 6656, 4096, 2, 2, false) \
+    M(GGML_TYPE_Q2_K,  6, 6656, 4096, 2, 4, false) \
+    M(GGML_TYPE_Q3_K,  2, 4096, 6656, 2, 4, false) \
+    M(GGML_TYPE_Q3_K,  2, 6656, 19968, 2, 4, false) \
+    M(GGML_TYPE_Q3_K,  2, 19968, 6656, 2, 4, false) \
+    M(GGML_TYPE_Q3_K,  3, 4096, 6656, 2, 4, false) \
+    M(GGML_TYPE_Q3_K,  3, 6656, 4096, 2, 4, false) \
+    M(GGML_TYPE_Q3_K,  3, 6656, 19968, 2, 4, false) \
+    M(GGML_TYPE_Q3_K,  3, 19968, 6656, 2, 4, false) \
+    M(GGML_TYPE_Q3_K,  4, 4096, 6656, 2, 4, false) \
+    M(GGML_TYPE_Q3_K,  4, 6656, 19968, 2, 4, false) \
+    M(GGML_TYPE_Q3_K,  4, 19968, 6656, 2, 4, false) \
+    M(GGML_TYPE_Q3_K,  5, 4096, 6656, 2, 4, false) \
+    M(GGML_TYPE_Q3_K,  5, 6656, 19968, 2, 4, false) \
+    M(GGML_TYPE_Q3_K,  5, 19968, 6656, 2, 4, false) \
+    M(GGML_TYPE_Q3_K,  6, 4096, 6656, 2, 4, false) \
+    M(GGML_TYPE_Q3_K,  6, 6656, 19968, 2, 4, false) \
+    M(GGML_TYPE_Q3_K,  6, 19968, 6656, 2, 4, false) \
+    M(GGML_TYPE_Q3_K,  7, 4096, 6656, 2, 4, false) \
+    M(GGML_TYPE_Q3_K,  7, 6656, 4096, 2, 4, false) \
+    M(GGML_TYPE_Q3_K,  7, 19968, 6656, 2, 4, false) \
+    M(GGML_TYPE_Q3_K,  8, 4096, 6656, 2, 4, false) \
+    M(GGML_TYPE_Q3_K,  8, 19968, 6656, 2, 4, false) \
+    M(GGML_TYPE_Q4_K,  6, 4096, 6656, 2, 2, false) \
+    M(GGML_TYPE_Q4_K,  6, 6656, 4096, 2, 2, false) \
+    M(GGML_TYPE_Q4_K,  6, 19968, 6656, 2, 2, false) \
+    M(GGML_TYPE_Q4_K,  7, 4096, 6656, 2, 2, false) \
+    M(GGML_TYPE_Q4_K,  7, 6656, 4096, 2, 2, false) \
+    M(GGML_TYPE_Q4_K,  7, 19968, 6656, 2, 2, false) \
+    M(GGML_TYPE_Q4_K,  8, 4096, 6656, 2, 2, false) \
+    M(GGML_TYPE_Q4_K,  8, 6656, 4096, 2, 2, false) \
+    M(GGML_TYPE_Q4_K,  9, 4096, 6656, 2, 2, false) \
+    M(GGML_TYPE_Q6_K,  8, 6656, 202048, 2, 2, false) \
+    M(GGML_TYPE_Q6_K,  9, 6656, 202048, 2, 2, false) \
+    M(GGML_TYPE_Q8_0,  3, 6656, 256, 4, 1, false) \
+    M(GGML_TYPE_Q8_0,  5, 6656, 256, 4, 1, false) \
+    M(GGML_TYPE_Q8_0,  6, 6656, 256, 4, 1, false) \
+    M(GGML_TYPE_Q8_0,  7, 6656, 256, 4, 1, false) \
+    M(GGML_TYPE_Q8_0,  8, 6656, 256, 4, 1, false) \
+    M(GGML_TYPE_Q8_0,  9, 6656, 256, 4, 1, false) \
+    M(GGML_TYPE_Q8_0, 10, 6656, 256, 4, 1, false) \
+    M(GGML_TYPE_IQ3_S, 11, 19968, 6656, 2, 2, true) \
+    M(GGML_TYPE_IQ3_S, 11, 4096, 6656, 2, 2, true) \
+    M(GGML_TYPE_IQ3_S, 11, 6656, 4096, 2, 2, true) \
+    M(GGML_TYPE_IQ3_S, 12, 19968, 6656, 2, 2, true) \
+    M(GGML_TYPE_IQ3_S, 12, 4096, 6656, 2, 2, true) \
+    M(GGML_TYPE_IQ3_XXS, 11, 19968, 6656, 2, 2, true) \
+    M(GGML_TYPE_IQ3_XXS, 11, 4096, 6656, 2, 2, true) \
+    M(GGML_TYPE_IQ3_XXS, 11, 6656, 4096, 2, 2, true) \
+    M(GGML_TYPE_IQ3_XXS, 12, 19968, 6656, 2, 2, true) \
+    M(GGML_TYPE_IQ3_XXS, 12, 4096, 6656, 2, 2, true) \
+    M(GGML_TYPE_IQ4_XS, 11, 4096, 6656, 2, 2, false) \
+    M(GGML_TYPE_IQ4_XS, 11, 19968, 6656, 2, 2, false) \
+    M(GGML_TYPE_IQ4_XS, 11, 6656, 4096, 2, 2, false) \
+    M(GGML_TYPE_IQ4_XS, 12, 4096, 6656, 2, 2, false) \
+    M(GGML_TYPE_Q8_0, 11, 6656, 256, 4, 1, false) \
+    M(GGML_TYPE_Q8_0, 12, 6656, 256, 4, 1, false)
+
+static bool try_volta_ext(
+        ggml_backend_cuda_context & ctx,
+        const ggml_tensor * src0,
+        const ggml_tensor * src1,
+        ggml_tensor * dst) {
+    const ggml_type type = src0->type;
+    const int K  = (int) src0->ne[0];
+    const int M  = (int) dst->ne[0];
+    const int nc = (int) src1->ne[1];
+
+    bool hit = false;
+#define VOLTA_EXT_MATCH(T, NC, KK, MM, NW, RPB, SM) if (type == (T) && nc == (NC) && K == (KK) && M == (MM)) { hit = true; }
+    VOLTA_EXT_RULES(VOLTA_EXT_MATCH)
+#undef VOLTA_EXT_MATCH
+    if (!hit) {
+        return false;
+    }
+
+    cudaStream_t stream = ctx.stream();
+    const int64_t ne10_padded = GGML_PAD(src1->ne[0], MATRIX_ROW_PADDING);
+    ggml_cuda_pool_alloc<char> src1_q8_1(ctx.pool());
+    src1_q8_1.alloc((size_t) src1->ne[1] * ne10_padded * sizeof(block_q8_1) / QK8_1);
+    quantize_row_q8_1_cuda(src1->data, src1->type, src1_q8_1.get(),
+            src1->ne[0], src1->nb[1] / (int64_t) sizeof(float), src1->nb[2] / (int64_t) sizeof(float), src1->nb[3] / (int64_t) sizeof(float),
+            ne10_padded, src1->ne[1], 1, 1, stream);
+
+    const int64_t ts0 = ggml_type_size(type);
+    const int64_t s01 = src0->nb[1] / (int64_t) ts0;
+    const int64_t s11 = ne10_padded / QK8_1;
+    const int64_t s1  = dst->nb[1] / (int64_t) sizeof(float);
+    const void * vx = src0->data;
+    const block_q8_1 * vy = (const block_q8_1 *) src1_q8_1.get();
+    float * dst_d = (float *) dst->data;
+
+#define VOLTA_EXT_LAUNCH(T, NC, KK, MM, NW, RPB, SM) \
+    if (type == (T) && nc == (NC) && K == (KK) && M == (MM)) { \
+        dim3 grid((unsigned) ((M + (RPB) - 1) / (RPB)), 1, 1); \
+        dim3 block(32, (NW), 1); \
+        mmvq_volta_kernel<T, NC, NW, RPB, SM><<<grid, block, 0, stream>>>( \
+                vx, vy, dst_d, (uint32_t) K, (uint32_t) M, (uint32_t) s01, (uint32_t) s11, (uint32_t) s1); \
+        return true; \
+    }
+    VOLTA_EXT_RULES(VOLTA_EXT_LAUNCH)
+#undef VOLTA_EXT_LAUNCH
+
+    return false;
+}
+
 } // namespace
 
 // Supported Volta narrow-batch dispatch table (verified against stock MMVQ (nw=4, rpb=2) for nc 2..4, (nw=2, rpb=2) for nc=5).
@@ -508,6 +817,10 @@ bool ggml_cuda_mul_mat_vec_q_volta(
         return false;
     }
 
+    if (try_volta_ext(ctx, src0, src1, dst)) {
+        return true;
+    }
+
     switch (type) {
         case GGML_TYPE_IQ3_S:
             if (M < 2048 || nc < 2 || nc > 6) { return false; }
@@ -521,7 +834,7 @@ bool ggml_cuda_mul_mat_vec_q_volta(
             if ((nc == 5 || nc == 6) && M >= 4096) { break; }
             return false;
         case GGML_TYPE_Q2_K:
-            if ((nc == 2 || nc == 4 || nc == 6) && M >= 4096) { break; }
+            if ((nc == 2 || nc == 4) && M >= 4096) { break; }
             return false;
         case GGML_TYPE_Q4_K:
             if (nc == 4 && M >= 8192) { break; }
