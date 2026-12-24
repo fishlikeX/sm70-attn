@@ -9,6 +9,7 @@
 #include "mmq-few.cuh"
 #include "mmvf.cuh"
 #include "mmvq.cuh"
+#include "mmvq-volta.cuh"
 #include "sm70-skinny.cuh"
 #include "mm-small-k.cuh"
 
@@ -549,6 +550,9 @@ bool ggml_cuda_mul_mat(ggml_backend_cuda_context & ctx, const ggml_tensor * src0
         return false;
     }
     if (!use_mmq_few && ggml_cuda_should_use_mmvq(src0->type, cc, ne11)) {
+        if (!scale_fold && ggml_cuda_mul_mat_vec_q_volta(ctx, src0, src1, dst)) {
+            return false;
+        }
         const bool fold = scale_fold && ggml_cuda_should_fuse_mul_mat_vec_q(dst);
         ggml_cuda_mul_mat_vec_q(ctx, src0, src1, nullptr, dst, fold ? &fusion : nullptr);
         return fold;

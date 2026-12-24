@@ -64,6 +64,12 @@
       "desc_zh": "sm_70 快速去量化（iq3_s / iq3_xxs / iq4_xs），与 stock 去量化逐位一致（有 parity gate）。"
     },
     {
+      "name": "GGML_SM70_MMVQ_VOLTA", "default": "1", "kind": "bool",
+      "group": "kernel", "tier": "common", "risk": "safe",
+      "desc": "Volta multi-column shared-decode MMVQ for speculative verify (MTP verify, ncols 2..6, i.e. spec-draft-n-max 1..5). Targets IQ3_S / IQ3_XXS (main), plus selected IQ4_XS / Q2_K and large Q4_K matrices; unsupported types, shapes and ncols=1 automatically fall back to stock MMVQ. Single V100, Qwen3.8-27B IQ3_S: greedy n_max=3 tg 64.89 -> 70.32 tok/s (+8.4%, same mean_len and output text), n_max=2 +10.3%, n_max=5 +5.4%. 0 = force all stock MMVQ for A/B and troubleshooting.",
+      "desc_zh": "Volta 多列共享解码 MMVQ，用于投机验证（MTP verify，ncols 2..6，对应最大草稿数 1..5）。主力覆盖 IQ3_S / IQ3_XXS，另含部分 IQ4_XS / Q2_K 与大矩阵 Q4_K；未覆盖的量化类型、形状及 ncols=1 自动回退原版 MMVQ（非投机解码不变）。单卡 V100、Qwen3.8-27B IQ3_S 实测：贪心 n_max=3 从 64.89 升至 70.32 tok/s（+8.4%，mean_len 与输出文本不变），n_max=2 +10.3%，n_max=5 +5.4%。0 = 强制全部走原版 MMVQ，用于 A/B 与排障。"
+    },
+    {
       "name": "LLAMA_SM70_SPLITKV3_MIN_KV", "default": "2048", "kind": "int",
       "group": "d256", "tier": "advanced", "risk": "careful",
       "desc": "SplitKV3 kicks in once kv_len reaches this value; 0 disables it. Below 2048 there is nothing to split.",
